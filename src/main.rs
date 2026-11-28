@@ -4,6 +4,13 @@ use std::env;
 use std::process::Command;
 
 fn main() {
+    let args: Vec<String> = env::args().collect();
+    let root = if args.get(1).map(|s|  s.as_str()) == Some("-r")    // -r means --root btw 
+    { args.get(2).cloned().unwrap_or("/srv/git".into())
+    } else {
+        "/srv/git".into()
+    };
+
     let raw = env::args().last().unwrap_or_default(); // we are taking the last git command frm cli
     eprintln!("{raw}");
     let (service , repo_arg) = if raw.starts_with("git-receive-pack") {
@@ -15,7 +22,12 @@ fn main() {
     std::process::exit(1);
     };
 
-    let repo_pwd = format!("/srv/git/{repo_arg}");  // bare repo path , rn its  hardcoded 
+    if repo_arg.is_empty() || repo_arg.starts_with('/') || repo_arg.split('/').any(|s| s == ".." || s.is_empty()) {
+        eprintln!("invalid repo name bruhh");
+        std::process::exit(1);
+    }
+
+    let repo_pwd = format!("{}/{repo_arg}", root.trim_end_matches('/'));  // bare repo path , but no more hardcoded
     eprintln!("{:?} , {:?}", service , repo_pwd );
     let status = Command::new(service).arg(&repo_pwd).status().expect("cant spawn the git service");
 } 
