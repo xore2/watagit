@@ -11,7 +11,8 @@ fn main() {
         "/srv/git".into()
     };
 
-    let raw = env::args().last().unwrap_or_default(); // we are taking the last git command frm cli
+    let raw = env::var("SSH_ORIGINAL_COMMAND").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| env::args().last().unwrap_or_default());
+    // let raw = env::args().last().unwrap_or_default(); // we are taking the last git command frm cli
     eprintln!("{raw}");
     let (service , repo_arg) = if raw.starts_with("git-receive-pack") {
         ("git-receive-pack", raw.trim_start_matches("git-receive-pack ").trim_matches('\'')) 
