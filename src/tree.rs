@@ -8,7 +8,7 @@ pub fn list_tree(repo_name: &str) -> Result<String, Box<dyn std::error::Error>> 
 
     let mut files: Vec<String> = Vec::new();
     tree.walk(TreeWalkMode::PreOrder, |root, entry| {
-        if let Some(name) = entry.name() {   // i saw some err here the rustc gave me but imma gonna push first i did a lot of work without pushing
+        if let Ok(name) = entry.name() {   // i saw some err here the rustc gave me but imma gonna push first i did a lot of work without pushing
             files.push(format!("{root}{name}"));
         }
         TreeWalkResult::Ok
