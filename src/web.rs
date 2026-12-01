@@ -1,4 +1,4 @@
-// it was ai assisted lol ,main wasnt
+// it was ai assisted lol ,main wasnt and i wrote a lot lol dont think it as slop :sob:
 use tiny_http::{Header, Response, Server};
 use crate::tree::list_tree;
 

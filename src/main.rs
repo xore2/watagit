@@ -21,16 +21,11 @@ fn main() {
         "/srv/git".into()  // its my def path for git for this proj also test path too lol
     };
 
-    let raw = env::var("SSH_ORIGINAL_COMMAND")
-        .ok()
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| env::args().last().unwrap_or_default());
+    let raw = env::var("SSH_ORIGINAL_COMMAND").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| env::args().last().unwrap_or_default());
 
-    let (service, repo_arg) = if let Some(rest) = raw.strip_prefix("git-receive-pack ") {
-        ("git-receive-pack", rest.trim_matches('\''))
-    } else if let Some(rest) = raw.strip_prefix("git-upload-pack ") {
+    let (service, repo_arg) = if let Some(rest) = raw.strip_prefix("git-upload-pack ") {
         ("git-upload-pack", rest.trim_matches('\''))
-    } else {
+        } else {
         eprintln!("dev hasnt finished his homework to add [{raw}] lol");
         std::process::exit(1);
     };
