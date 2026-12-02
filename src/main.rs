@@ -1,22 +1,20 @@
 // ok so i have decided its gonna be the wrapper for my actual ssh git and expose a public api read only lol
 use std::env;
 use std::process::Command;
-use git2::{Repository, TreeWalkMode, TreeWalkResult};
-use tiny_http::{Server, Response, Header};
+// dropped git2 + tiny_http imports , unused here now
 mod web;
 mod tree;
 
-fn main() {
+fn main() -> Result<(), Box<dyn std::error::Error>> {  // rresult return so ? works in main
     let args: Vec<String> = env::args().collect();
 
     if args.get(1).map(|s| s.as_str()) == Some("-p") {
-        let port: u16 = args.get(2).and_then(|p| p.parse().ok()).unwrap_or(8080);
-        web::run_web(port);  // -p refers to port btw
-        return;
+        web::dump()?;
+        return Ok(());  // was bare return , gotta match result
     }
 
     let root = if args.get(1).map(|s| s.as_str()) == Some("-r") {  // -r refers to root dir
-        args.get(2).cloned().unwrap_or("/srv/git".into())
+        args.get(2).cloned().unwrap_or_else(|| "/srv/git".into())  // default back to /srv/git
     } else {
         "/srv/git".into()  // its my def path for git for this proj also test path too lol
     };
@@ -38,5 +36,5 @@ fn main() {
 
     let repo_pwd = format!("{}/{repo_arg}", root.trim_end_matches('/'));
     let status = Command::new(service).arg(&repo_pwd).status().expect("cant spawn git ");
-    std::process::exit(status.code().unwrap_or(1));
+    std::process::exit(status.code().unwrap_or(1))
 }
