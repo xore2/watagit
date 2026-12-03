@@ -1,5 +1,5 @@
-use crate::tree::{list_tree, repo_info, repo_log};
-use std::fs;  // was crate::std::fs , std aint in our crate lol
+use crate::tree::{list_tree, repo_info, repo_log, repo_diff};
+use std::fs;  
 
 pub fn dump() -> Result<(), Box<dyn std::error::Error>> {
     for entry in fs::read_dir("/srv/git")? {
