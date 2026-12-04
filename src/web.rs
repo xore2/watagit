@@ -1,5 +1,6 @@
-use crate::tree::{list_tree, repo_info, repo_log, repo_diff};
-use std::fs;  
+use crate::tree::{list_tree, repo_info, repo_log};
+use crate::diff::git_diff;
+use std::fs;
 
 pub fn dump() -> Result<(), Box<dyn std::error::Error>> {
     for entry in fs::read_dir("/srv/git")? {
@@ -8,7 +9,8 @@ pub fn dump() -> Result<(), Box<dyn std::error::Error>> {
         if !name.ends_with(".git") { continue; }
         let repo_name = name.trim_end_matches(".git");
         let out = format!("/srv/git/{repo_name}.json");  // json get to stay in /srv/git
-        let json = format!("{{\"info\": {}, \"log\": {}, \"tree\": {}}}", repo_info(repo_name)?, repo_log(repo_name)?, list_tree(repo_name)? );
+        // idk why i did this unecessary shit but it works lol , i usesd half libgit and half git cli 
+        let json = format!("{{\"info\": {}, \"log\": {}, \"tree\": {}, \"diff\": {}}}", repo_info(repo_name)?, repo_log(repo_name)?, list_tree(repo_name)?, git_diff(repo_name)? );
         fs::write(&out, json)?;
     }
     Ok(())

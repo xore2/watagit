@@ -4,6 +4,8 @@ use std::process::Command;
 // dropped git2 + tiny_http imports , unused here now
 mod web;
 mod tree;
+mod diff;
+// i have been debuggin my diff.rs and web.rs for like 10mins, js to discover tht i havent added it to mod lol
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {  // rresult return so ? works in main
     let args: Vec<String> = env::args().collect();
