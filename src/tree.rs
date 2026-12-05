@@ -1,7 +1,7 @@
 use git2::{Repository, TreeWalkMode, TreeWalkResult};
 
 pub fn list_tree(repo_name: &str) -> Result<String, Box<dyn std::error::Error>> {
-    let path = format!("/srv/git/{repo_name}.git");  // /x/git did look odd lol
+    let path = format!("/srv/git/{repo_name}.git");  // /srv/git is my default path for git repos , but as i have -r option no needa worry 
     let repo = Repository::open_bare(&path)?;
     let head = repo.head()?;
     let tree = head.peel_to_tree()?;  
@@ -15,14 +15,13 @@ pub fn list_tree(repo_name: &str) -> Result<String, Box<dyn std::error::Error>> 
         TreeWalkResult::Ok
     })?;
 
-    Ok(format!(
-        "{{\"files\":[{}]}}",
-        files.iter().map(|f| serde_json::to_string(f).unwrap_or_default())  // serde escapes now
-            .collect::<Vec<_>>().join(",")
-    ))
+    // i like messy code and suffering :pfv:
+    Ok(format!("{{\"files\":[{}]}}", files.iter().map(|f| serde_json::to_string(f).unwrap_or_default()).collect::<Vec<_>>().join(",")))
 }
 
-#[allow(dead_code)]  // keeping for the api later
+// keeping for the api later
+// Its probably gonna stay like this for an eternity lol
+#[allow(dead_code)]  
 pub fn read_file(repo_name: &str, file_path: &str) -> Result<String, Box<dyn std::error::Error>> {
     let path = format!("/srv/git/{repo_name}.git");
     let repo = Repository::open_bare(&path)?;
@@ -31,8 +30,7 @@ pub fn read_file(repo_name: &str, file_path: &str) -> Result<String, Box<dyn std
     let blob = repo.find_blob(entry.id())?;
     let content = std::str::from_utf8(blob.content())?;
     // why do i make so many fuckin broken syntax err?
-    Ok(format!("{{\"path\":{},\"content\":{}}}",
-        serde_json::to_string(file_path)?, serde_json::to_string(content)?))
+    Ok(format!("{{\"path\":{},\"content\":{}}}",serde_json::to_string(file_path)?, serde_json::to_string(content)?))
 }
 
 pub fn repo_info(repo_name: &str) -> Result<String, Box<dyn std::error::Error>> {
@@ -49,6 +47,7 @@ pub fn repo_info(repo_name: &str) -> Result<String, Box<dyn std::error::Error>> 
     ))
 }
 
+// useless shit now but still gonna keep it as a memorial 
 pub fn repo_log(repo_name: &str) -> Result<String, Box<dyn std::error::Error>> {
     let path = format!("/srv/git/{repo_name}.git");
     let repo = Repository::open_bare(&path)?;
