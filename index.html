@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head><title>Watagit</title></head>
+<body>
+    <h1 id="repo-name">Loading...</h1>
+    <pre id="output"></pre>
+    <script>
+        fetch('/testrepo.json')
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('repo-name').innerText = data.info.name;
+                document.getElementById('output').innerText = JSON.stringify(data, null, 2);
+            })
+            .catch(e => document.body.innerText = "Error loading JSON: " + e);
+    </script>
+</body>
+</html>
