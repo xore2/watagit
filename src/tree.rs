@@ -1,5 +1,63 @@
 use git2::{Repository, TreeWalkMode, TreeWalkResult};
+use serde::serialize;
+use std::path::Path;
 
+#[derive(serialize)]
+struct FileEntry {
+    pub path: String,
+    pub content: String,
+}
+
+#[derive(serialize)]
+struct RepoInfo {
+    pub name: String,
+    pub head: String,
+    pub branch: String,
+    pub message: String,
+    pub time: i64,
+}
+
+pub fn get_info(repo_name: &str) -> Result<RepoInfo, Box<dyn std::error::Error>> {
+    // opens the repo and gets the head commit info ig
+    let repo = Repository::open_bare(format!("/srv/git/{repo_name}.git"))?;
+    let head = repo.head()?;
+    let commit = head.peel_to_commit()?;
+    Ok(RepoInfo {
+        name: repo_name.to_string(),
+        head: commit.id().to_string(),
+        branch: head.shorthand().unwrap_or("HEAD").to_string(),
+        message: commit.summary()?.unwrap_or("").to_string(),
+        time: commit.time().seconds(),
+    })
+}
+
+pub fn get_tree(repo_name: &str) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+    let repo = Repository::open_bare(format!("/srv/git/{repo_name}.git"))?;
+    let tree = repo.head()?.peel_to_tree()?;
+    let mut files = Vec::new();
+
+    tree.walk(TreeWalkMode::PreOrder, |root, entry| {
+        if let Ok(name) = entry.name() {
+            let full_path = format!("{root}{name}");
+            // Only processes the files and skips the dirs eazy
+            if entry.kind() == Some(git2::ObjectType::Blob) {
+                if let Ok(blob) = repo.find_blob(entry.id()) {
+                    if let Ok(content) = std::str::from_utf8(blob.content()) {
+                        files.push(FileEntry {
+                            path: full_path,
+                            content: content.to_string(),
+                        });
+                    }
+                }
+            }}
+        TreeWalkResult::Ok
+    })?;
+
+    Ok(files)
+}
+
+// old code but the json wasnt good enough to show in my web ui so i rewrote it to use structs and serde serialization instead of formating the json bec it sucks 
+/*
 pub fn list_tree(repo_name: &str) -> Result<String, Box<dyn std::error::Error>> {
     let path = format!("/srv/git/{repo_name}.git");  // /srv/git is my default path for git repos , but as i have -r option no needa worry 
     let repo = Repository::open_bare(&path)?;
@@ -19,9 +77,7 @@ pub fn list_tree(repo_name: &str) -> Result<String, Box<dyn std::error::Error>> 
     Ok(format!("{{\"files\":[{}]}}", files.iter().map(|f| serde_json::to_string(f).unwrap_or_default()).collect::<Vec<_>>().join(",")))
 }
 
-// keeping for the api later
-// Its probably gonna stay like this for an eternity lol
-#[allow(dead_code)]  
+
 pub fn read_file(repo_name: &str, file_path: &str) -> Result<String, Box<dyn std::error::Error>> {
     let path = format!("/srv/git/{repo_name}.git");
     let repo = Repository::open_bare(&path)?;
@@ -64,3 +120,4 @@ pub fn repo_log(repo_name: &str) -> Result<String, Box<dyn std::error::Error>> {
     }
     Ok(format!("{{\"commits\":[{}]}}", entries.join(",")))
 }
+*/

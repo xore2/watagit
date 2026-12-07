@@ -1,13 +1,45 @@
 use std::process::Command;
+use serde::serialize;
 
-const MC: u32 = 50; // people can easily change the val with it maybe i will later put it in main and make it an argument instead of const var lol
+#[derive(Serialize)]
+pub struct CommitEntry {
+    pub hash: String,
+    pub author: String,
+    pub time: i64,
+    pub message: String,
+    pub diff: String,
+}
 
-pub fn git_diff(repo_name: &str) -> Result<String, Box<dyn std::error::Error>> {
+fn fetch_commits(repo_name: &str) -> Result<Vec<CommitEntry>, Box<dyn std::error::Error>> {
+// %H = Hash, %an <%ae> = authr, %ct = time, %s = subject, %d = decorete(format was ai assited btw)
+// after tht -- separates the log header from the patch body 
     let path = format!("/srv/git/{repo_name}.git");
-    let output = Command::new("git").args(["-C", &path, "log", "-p", &format!("--max-count={}", MC.to_string())]).output()?;
+    let txt_lim = 50;  // people can easily change the val with it
+    let output = Command::new("git").args(["-C", &path, "log", format!("--max-count={}", txt_lim).as_str(), "--format=%H|||%an <%ae>|||%ct|||%s|||END_HEADER"]).output()?;
+
     if !output.status.success() {
         return Err(String::from_utf8_lossy(&output.stderr).into());
     }
+
     let raw = String::from_utf8(output.stdout)?;
-    Ok(format!("{{\"history\": {}}}", serde_json::to_string(&raw)?)) //wrapped in json lol
+    let mut commits = Vec::new();
+
+    for chunk in raw.split("|||END_HEADER\n") {
+    let chunk = chunk.trim();
+        if chunk.is_empty() { continue; }
+        let lines: Vec<&str> = chunk.splitn(2, "\n").collect();
+        if lines.len() < 1 { continue; }
+        let metaParts: Vec<&str> = lines[0].split("|||").collect();
+        if metaParts.len() < 4 { continue; }
+        let diff_content = if lines.len() > 1 { lines[1] } else { "" };
+
+        commits.push(CommitEntry {
+            hash: metaParts[0].to_string(),
+            author: metaParts[1].to_string(),
+            time: metaParts[2].parse::<i64>()?,
+            message: metaParts[3].to_string(),
+            diff: diff_content.trim_start_matches('\n').to_string(),
+        });
+    }
+    Ok(commits)
 }
