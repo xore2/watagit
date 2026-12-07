@@ -3,8 +3,8 @@ use crate::diff::fetch_commits;
 use std::fs;
 use serde::Serialize;
 
-#[derive(Serialize)]
-struct RepoJson {
+#[derive(serde::Serialize)]
+pub struct RepoJson {
     info: crate::tree::RepoInfo,
     tree: Vec<crate::tree::FileEntry>,
     commits: Vec<crate::diff::CommitEntry>,

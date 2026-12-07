@@ -1,15 +1,15 @@
 use git2::{Repository, TreeWalkMode, TreeWalkResult};
-use serde::serialize;
+use serde::Serialize;
 use std::path::Path;
 
-#[derive(serialize)]
-struct FileEntry {
+#[derive(Serialize)]
+pub struct FileEntry {
     pub path: String,
     pub content: String,
 }
 
-#[derive(serialize)]
-struct RepoInfo {
+#[derive(Serialize)]
+pub struct RepoInfo {
     pub name: String,
     pub head: String,
     pub branch: String,
@@ -31,7 +31,7 @@ pub fn get_info(repo_name: &str) -> Result<RepoInfo, Box<dyn std::error::Error>>
     })
 }
 
-pub fn get_tree(repo_name: &str) -> Result<Vec<String>, Box<dyn std::error::Error>> {
+pub fn get_tree(repo_name: &str) -> Result<Vec<FileEntry>, Box<dyn std::error::Error>> {
     let repo = Repository::open_bare(format!("/srv/git/{repo_name}.git"))?;
     let tree = repo.head()?.peel_to_tree()?;
     let mut files = Vec::new();

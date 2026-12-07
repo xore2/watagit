@@ -1,5 +1,7 @@
+// BRUHH i wasnt able to find derive trait here and was adding random prints js to fond out i forgot to add the derive feature lol 
+
 use std::process::Command;
-use serde::serialize;
+use serde::Serialize;
 
 #[derive(Serialize)]
 pub struct CommitEntry {
@@ -10,7 +12,7 @@ pub struct CommitEntry {
     pub diff: String,
 }
 
-fn fetch_commits(repo_name: &str) -> Result<Vec<CommitEntry>, Box<dyn std::error::Error>> {
+pub fn fetch_commits(repo_name: &str) -> Result<Vec<CommitEntry>, Box<dyn std::error::Error>> {
 // %H = Hash, %an <%ae> = authr, %ct = time, %s = subject, %d = decorete(format was ai assited btw)
 // after tht -- separates the log header from the patch body 
     let path = format!("/srv/git/{repo_name}.git");

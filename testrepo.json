@@ -1,0 +1,24 @@
+{
+  "info": {
+    "name": "testrepo",
+    "head": "040137a22941822832b1c635ee7e1f62f7aa2adf",
+    "branch": "main",
+    "message": "first commit",
+    "time": 1796194329
+  },
+  "tree": [
+    {
+      "path": "hello.txt",
+      "content": "hello watagit\n"
+    }
+  ],
+  "commits": [
+    {
+      "hash": "040137a22941822832b1c635ee7e1f62f7aa2adf",
+      "author": "erox-02 <relic.of.sky@gmail.com>",
+      "time": 1796194329,
+      "message": "first commit",
+      "diff": ""
+    }
+  ]
+}
