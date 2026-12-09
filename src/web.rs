@@ -28,7 +28,7 @@ pub fn dump() -> Result<(), Box<dyn std::error::Error>> {
         };
         
         let json = serde_json::to_string_pretty(&data)?;
-        let file_path = format!("/srv/git/{}.json", repo_name);
+        let file_path = format!("/srv/git/json/{}.json", repo_name);
         fs::write(&file_path, json)?;
         // inside the loop to ensure we only include repos that were successfully processed
         names.push(repo_name.to_string());

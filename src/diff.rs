@@ -15,7 +15,7 @@ pub fn fetch_commits(repo_name: &str) -> Result<Vec<CommitEntry>, Box<dyn std::e
     let path = format!("/srv/git/{repo_name}.git");
     let txt_lim = 50; 
     
-    // used -p to include patches/diffs
+    // used -p to include patches/diffs its mostly bugs :sob:
     let format_str = "%H|||%an <%ae>|||%ct|||%s";
     
     let output = Command::new("git")
