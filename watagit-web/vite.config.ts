@@ -6,12 +6,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
-      // Any request starting with /api gets forwarded to localhost:8000
       '/api': {
-        target: 'http://localhost:8000',
+        target: 'http://localhost:8000', 
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''), 
-      },
-    },
-  },
+      }
+    }
+  }
 })

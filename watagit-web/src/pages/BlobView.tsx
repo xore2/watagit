@@ -18,7 +18,7 @@ export default function BlobView() {
     // Decode URL-encoded path (e.g., src%2Fmain.rs -> src/main.rs)
     const decodedPath = decodeURIComponent(filePath);
 
-    fetch(`http://localhost:8000/${name}.json`)
+    fetch(`http://localhost:8000/json/${name}.json`)
       .then(res => res.json())
       .then((data: any) => {
         // Find the file in the tree array

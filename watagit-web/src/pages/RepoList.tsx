@@ -6,7 +6,6 @@ export default function RepoList() {
   const [repos, setRepos] = useState<string[]>([]);
 
   useEffect(() => {
-    // For now, hardcode since you don't have index.json yet
     setRepos(['watagit']); 
     /* Later: fetch('http://localhost:8000/index.json').then(r=>r.json()).then(setRepos) */
   }, []);
