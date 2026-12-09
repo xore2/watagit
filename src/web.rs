@@ -27,7 +27,10 @@ pub fn dump() -> Result<(), Box<dyn std::error::Error>> {
         };
         
         let json = serde_json::to_string_pretty(&data)?;
-        fs::write(format!("/srv/git/{repo_name}.json"), json)?;
+        let mut names: Vec<String> = Vec::new();  // collect for index.json
+        // inside the loop to ensure we only include repos that were successfully processed
+        names.push(repo_name.to_string());
+        fs::write("/srv/git/index.json", serde_json::to_string(&names)?)?;
     }
     Ok(())
 }

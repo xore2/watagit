@@ -1,36 +1,45 @@
-import { FileText, GitCommit, Clock, User } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import { FileText, GitCommit, Clock, User, ArrowLeft } from 'lucide-react';
 
-const MOCK_DATA = {
-  info: { name: "testrepo", head: "040137a", branch: "main", message: "first commit", time: 1796194329 },
-  tree: [
-    { path: "hello.txt", content: "hello watagit\n" },
-    { path: "src/main.rs", content: "fn main() {\n    println!(\"Hello\");\n}\n" }
-  ],
-  commits: [
-    {
-      hash: "040137a22941822832b1c635ee7e1f62f7aa2adf",
-      author: "Xore2 <arandomemail@mail.com>",
-      time: 1796194329,
-      message: "first commit",
-      diff: "diff --git a/hello.txt b/hello.txt\nnew file mode 100644\nindex 0000000..cbdc7fb\n--- /dev/null\n+++ b/hello.txt\n@@ -0,0 +1 @@\n+hello watagit\n"
-    },
-    {
-      hash: "b3f8c9d1e2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7",
-      author: "Xore2 <arandomemail@mail.com>",
-      time: 1796190000,
-      message: "add src directory",
-      diff: "diff --git a/src/main.rs b/src/main.rs\nnew file mode 100644\nindex 0000000..abc1234\n--- /dev/null\n+++ b/src/main.rs\n@@ -0,0 +1,3 @@\n+fn main() {\n+    println!(\"Hello\");\n+}\n"
-    }
-  ]
-};
+// Define types matching your Rust JSON structure
+interface RepoData {
+  info: { name: string; head: string; branch: string; message: string; time: number };
+  tree: { path: string; content: string }[];
+  commits: { hash: string; author: string; time: number; message: string; diff: string }[];
+}
 
-//m a very basic react app to display the data , ai generated rn
 function App() {
-  const data = MOCK_DATA; // later with my json
+  const { name } = useParams<{ name: string }>(); // Get repo name from URL
+  const [data, setData] = useState<RepoData | null>(null);
+  const [error, setError] = useState<string>('');
+
+  useEffect(() => {
+    if (!name) return;
+
+    fetch(`/api/${name}.json`)
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+        return res.json();
+      })
+      .then(setData)
+      .catch(e => setError(e.message));
+  }, [name]); // Re-fetch when name changes
+
+  if (error) return <div className="p-8 text-red-500">Error: {error}</div>;
+  if (!data) return <div className="p-8 text-gray-500">Loading...</div>;
 
   return (
     <div className="min-h-screen bg-white text-gray-900 font-sans p-6 max-w-5xl mx-auto">
       
+      {/* Back Link */}
+      <Link 
+        to="/" 
+        className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline mb-4"
+      >
+        <ArrowLeft size={14} /> All Repositories
+      </Link>
+
       {/* Header */}
       <header className="border-b pb-4 mb-6 flex items-center justify-between">
         <h1 className="text-xl font-bold">{data.info.name}</h1>
@@ -50,6 +59,7 @@ function App() {
             {data.tree.map(f => (
               <li key={f.path} className="truncate hover:bg-gray-50 p-1 rounded cursor-pointer group relative">
                 {f.path}
+                {/* Tooltip preview on hover */}
                 <div className="hidden group-hover:block absolute left-full top-0 ml-2 z-10 w-64 bg-black text-white text-xs p-2 rounded shadow-lg whitespace-pre-wrap break-all">
                   {f.content.slice(0, 200)}{f.content.length > 200 ? '...' : ''}
                 </div>
@@ -78,23 +88,25 @@ function App() {
                 <span className="flex items-center gap-1"><Clock size={12}/> {new Date(c.time * 1000).toLocaleString()}</span>
               </div>
 
+              {/* Diff Viewer */}
               <details className="group">
                 <summary className="cursor-pointer text-sm text-blue-600 select-none list-none flex items-center gap-1">
                   <span className="group-open:hidden">Show Diff</span>
                   <span className="hidden group-open:inline">Hide Diff</span>
                 </summary>
                 
-                <pre className="mt-3 p-3 bg-gray-900 text-gray-100 text-xs overflow-x-auto rounded leading-relaxed">
+                <pre className="mt-3 p-3 bg-gray-900 text-gray-100 text-xs overflow-x-auto rounded leading-relaxed font-mono">
                   <code dangerouslySetInnerHTML={{ 
                     __html: c.diff.split('\n').map(line => {
-                      let cls = 'text-gray-300';
+                      let cls = 'text-gray-400';
                       if (line.startsWith('+')) cls = 'text-green-400';
                       else if (line.startsWith('-')) cls = 'text-red-400';
                       else if (line.startsWith('@@')) cls = 'text-blue-400';
                       
+                      // Escape HTML entities to prevent XSS
                       const safe = line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
                       return `<span class="${cls}">${safe}</span>`;
-                    }).join('\n')
+                    }).join('<br>')
                   }} />
                 </pre>
               </details>
