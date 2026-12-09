@@ -40,7 +40,7 @@ pub fn fetch_commits(repo_name: &str) -> Result<Vec<CommitEntry>, Box<dyn std::e
                     author: a,
                     time: t,
                     message: m,
-                    diff: current_diff_lines.join("\n"),
+                    diff: cap_words(&current_diff_lines.join("\n"), 50),
                 });
                 current_diff_lines.clear();
             }
@@ -76,4 +76,19 @@ pub fn fetch_commits(repo_name: &str) -> Result<Vec<CommitEntry>, Box<dyn std::e
     }
 
     Ok(commits)
+}
+
+// 50 word cap over the whole commit diff , keeps json small yk
+fn cap_words(s: &str, lim: usize) -> String {
+    let mut count = 0;
+    let mut in_word = false;
+    for (i, c) in s.char_indices() {
+        if c.is_whitespace() { in_word = false; }
+        else if !in_word {
+            in_word = true;
+            count += 1;
+            if count > lim { return format!("{}\n... (truncated)", &s[..i]); }
+        }
+    }
+    s.to_string()
 }

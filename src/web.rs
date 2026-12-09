@@ -2,6 +2,7 @@ use crate::tree::{get_info, get_tree};
 use crate::diff::fetch_commits;
 use std::fs;
 use serde::Serialize;
+use std::process::{Command, Stdio};
 
 #[derive(serde::Serialize)]
 pub struct RepoJson {
@@ -13,6 +14,7 @@ pub struct RepoJson {
 pub fn dump() -> Result<(), Box<dyn std::error::Error>> {
     
     fs::create_dir_all("/srv/git")?; // makes sure it exist also helpful for automation lol
+    fs::create_dir_all("/srv/git/repo")?; 
     let mut names: Vec<String> = Vec::new();  // collect for index.json\
 
     for entry in fs::read_dir("/srv/git")? {
@@ -32,6 +34,23 @@ pub fn dump() -> Result<(), Box<dyn std::error::Error>> {
         fs::write(&file_path, json)?;
         // inside the loop to ensure we only include repos that were successfully processed
         names.push(repo_name.to_string());
+
+        let dest = format!("/srv/git/repo/{}", repo_name);
+        let _ = fs::remove_dir_all(&dest);  // wipe old checkout so deleted files don't stick its ass
+        fs::create_dir_all(&dest)?;
+        
+        // tar -x -C /srv/git/repo/{repo_name}
+        let mut archive = Command::new("git")
+            .args(["-C", &format!("/srv/git/{}.git", repo_name), "archive", "HEAD"])
+            .stdout(Stdio::piped())
+            .spawn()?;
+            
+        Command::new("tar")
+            .args(["-x", "-C", &dest])
+            .stdin(archive.stdout.take().unwrap())
+            .status()?;
+            
+        archive.wait()?;
     }
     fs::write("/srv/git/index.json", serde_json::to_string(&names)?)?;
     Ok(())
