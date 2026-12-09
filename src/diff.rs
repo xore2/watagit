@@ -1,5 +1,4 @@
-// BRUHH i wasnt able to find derive trait here and was adding random prints js to fond out i forgot to add the derive feature lol 
-
+// src/diff.rs
 use std::process::Command;
 use serde::Serialize;
 
@@ -13,11 +12,14 @@ pub struct CommitEntry {
 }
 
 pub fn fetch_commits(repo_name: &str) -> Result<Vec<CommitEntry>, Box<dyn std::error::Error>> {
-// %H = Hash, %an <%ae> = authr, %ct = time, %s = subject, %d = decorete(format was ai assited btw)
-// after tht -- separates the log header from the patch body 
     let path = format!("/srv/git/{repo_name}.git");
-    let txt_lim = 50;  // people can easily change the val with it
-    let output = Command::new("git").args(["-C", &path, "log", format!("--max-count={}", txt_lim).as_str(), "--format=%H|||%an <%ae>|||%ct|||%s|||END_HEADER"]).output()?;
+    let txt_lim = 50; 
+    
+    // used -p to include patches/diffs
+    let format_str = "%H|||%an <%ae>|||%ct|||%s";
+    
+    let output = Command::new("git")
+        .args(["-C", &path, "log", "--max-count", &txt_lim.to_string(), "-p", &format!("--pretty=tformat:{}|||END_HEADER", format_str),]).output()?;
 
     if !output.status.success() {
         return Err(String::from_utf8_lossy(&output.stderr).into());
@@ -25,23 +27,53 @@ pub fn fetch_commits(repo_name: &str) -> Result<Vec<CommitEntry>, Box<dyn std::e
 
     let raw = String::from_utf8(output.stdout)?;
     let mut commits = Vec::new();
-
-    for chunk in raw.split("|||END_HEADER\n") {
-    let chunk = chunk.trim();
-        if chunk.is_empty() { continue; }
-        let lines: Vec<&str> = chunk.splitn(2, "\n").collect();
-        if lines.len() < 1 { continue; }
-        let metaParts: Vec<&str> = lines[0].split("|||").collect();
-        if metaParts.len() < 4 { continue; }
-        let diff_content = if lines.len() > 1 { lines[1] } else { "" };
-
+    
+    let mut current_meta: Option<(String, String, i64, String)> = None;
+    let mut current_diff_lines: Vec<String> = Vec::new();
+    
+    for line in raw.lines() {
+        if line.ends_with("|||END_HEADER") {
+            // Save previous commit ONLY if exists yk
+            if let Some((h, a, t, m)) = current_meta.take() {
+                commits.push(CommitEntry {
+                    hash: h,
+                    author: a,
+                    time: t,
+                    message: m,
+                    diff: current_diff_lines.join("\n"),
+                });
+                current_diff_lines.clear();
+            }
+            
+            // Parse new meta
+            let stripped = line.strip_suffix("|||END_HEADER").unwrap_or(line);
+            let meta_parts: Vec<&str> = stripped.split("|||").collect();
+            if meta_parts.len() >= 4 {
+                let hash = meta_parts[0].to_string();
+                let author = meta_parts[1].to_string();
+                let time = meta_parts[2].parse::<i64>().unwrap_or(0);
+                let msg = meta_parts[3..].join("|||"); 
+                
+                current_meta = Some((hash, author, time, msg));
+            }
+        } else {
+            // gathers diff lines ok?
+            if current_meta.is_some() {
+                current_diff_lines.push(line.to_string());
+            }
+        }
+    }
+    
+    // push the last  commit
+    if let Some((h, a, t, m)) = current_meta {
         commits.push(CommitEntry {
-            hash: metaParts[0].to_string(),
-            author: metaParts[1].to_string(),
-            time: metaParts[2].parse::<i64>()?,
-            message: metaParts[3].to_string(),
-            diff: diff_content.trim_start_matches('\n').to_string(),
+            hash: h,
+            author: a,
+            time: t,
+            message: m,
+            diff: current_diff_lines.join("\n"),
         });
     }
+
     Ok(commits)
 }
