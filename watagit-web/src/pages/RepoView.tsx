@@ -47,7 +47,7 @@ export default function RepoView() {
     <div className="min-h-screen bg-white p-8 flex items-center justify-center">
       <div className="text-red-500 flex items-center gap-2 border border-red-200 p-4 rounded bg-red-50">
         <AlertCircle size={20} />
-        <span>Error: {error}</span>
+        <span>error: {error}</span>
         <Link to="/" className="ml-4 underline text-blue-600">go back</Link>
       </div>
     </div>
@@ -55,8 +55,12 @@ export default function RepoView() {
 
   if (!data) return <div className="p-8">No data found.</div>;
 
+//              +++++++++++++++++++++++++ main renderer starts here +++++++++++++++++++++++++++++++
+
   return (
     <div className="min-h-screen bg-white text-gray-900 font-sans flex flex-col md:flex-row">
+      
+      {/* sidebar for nav and tabs */}
       
       <aside className="w-full md:w-64 border-r border-gray-200 bg-gray-50 p-4 overflow-y-auto h-[calc(100vh-60px)] shrink-0">
         <div className="mb-6">
@@ -126,7 +130,7 @@ export default function RepoView() {
               </div>
               
               <div className="px-4 py-2 bg-gray-50 border-t text-xs text-gray-500">
-                file truncated bec it was too long 
+                file truncated bec it was too long (only for files with more than 50 chars)
               </div>
             </div>
           </div>
@@ -134,7 +138,7 @@ export default function RepoView() {
 
         <section>
           <h2 className="text-lg font-semibold mb-4 flex items-center gap-2 sticky top-0 bg-white py-2 z-10">
-            <GitCommit size={15} /> Recent Commits
+            <GitCommit size={20} /> recent commits
           </h2>
           
           <div className="space-y-4">
@@ -148,14 +152,14 @@ export default function RepoView() {
                 </div>
                 
                 <div className="flex items-center gap-4 text-xs text-gray-500 mb-3">
-                  <span className="flex items-center gap-1"><User size={12}/> {c.author.split('<')[0].trim()}</span>
-                  <span className="flex items-center gap-1"><Clock size={12}/> {new Date(c.time * 1000).toLocaleString()}</span>
+                  <span className="flex items-center gap-1"><User size={10}/> {c.author.split('<')[0].trim()}</span>
+                  <span className="flex items-center gap-1"><Clock size={10}/> {new Date(c.time * 1000).toLocaleString()}</span>
                 </div>
 
                 <details className="group">
                   <summary className="cursor-pointer text-sm text-blue-600 select-none list-none flex items-center gap-1 hover:text-blue-800 transition-colors">
-                    <span className="group-open:hidden">Show Diff</span>
-                    <span className="hidden group-open:inline">Hide Diff</span>
+                    <span className="group-open:hidden">show diff</span>
+                    <span className="hidden group-open:inline">hide diff</span>
                   </summary>
                   
                   <div className="mt-3 border rounded overflow-hidden bg-gray-900">
