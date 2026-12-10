@@ -1,3 +1,4 @@
+// NOTE: This code was ai assisted but not ai generated
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { FileText, GitCommit, Clock, User, X, AlertCircle, ChevronRight, ArrowLeft } from 'lucide-react';
@@ -103,6 +104,8 @@ export default function RepoView() {
            </div>
         )}
       </aside>
+
+     {/* main content portion  */}
 
       <main className="flex-1 p-6 overflow-y-auto h-[calc(100vh-60px)] relative">
         

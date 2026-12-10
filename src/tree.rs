@@ -22,7 +22,7 @@ pub fn get_info(repo_name: &str) -> Result<RepoInfo, Box<dyn std::error::Error>>
     let repo = Repository::open_bare(format!("/srv/git/{repo_name}.git"))?;
     let head = repo.head()?;
     let commit = head.peel_to_commit()?;
-    Ok(RepoInfo {
+    Ok(RepoInfo {  
         name: repo_name.to_string(),
         head: commit.id().to_string(),
         branch: head.shorthand().unwrap_or("HEAD").to_string(),
@@ -31,6 +31,7 @@ pub fn get_info(repo_name: &str) -> Result<RepoInfo, Box<dyn std::error::Error>>
     })
 }
 
+// fetches the tree and later gets serialized in web
 pub fn get_tree(repo_name: &str) -> Result<Vec<FileEntry>, Box<dyn std::error::Error>> {
     let repo = Repository::open_bare(format!("/srv/git/{repo_name}.git"))?;
     let tree = repo.head()?.peel_to_tree()?;
