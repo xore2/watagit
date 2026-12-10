@@ -33,4 +33,6 @@ else
 fi
 
 sudo chmod +x "${TAR_INS_DIR}/watagit"
+sudo mkdir $ROOT/json 
+sudo watagit -p
 echo "> Donnneeee youre good to go"
