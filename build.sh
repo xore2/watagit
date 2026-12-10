@@ -5,7 +5,7 @@ ROOT="/srv/git"
 TAR_INS_DIR="/usr/local/bin"
 TMP_DIR="/tmp/watagit"
 
-echo "> Starin installation :3"
+echo ">>>> Starin installation :3"
 curl -L "https://github.com/xore2/watagit/releases/download/v1/watagit" -o "$TMP_DIR"
 
 echo "> package installed to $TMP_DIR "
@@ -21,6 +21,7 @@ if [ -d "$TAR_INS_DIR" ]; then
     sudo mv /tmp/watagit $TAR_INS_DIR/watagit
 else
     echo "> Bruh its an empty dir q: "
+    sleep 0.7
     echo "> but worry not i gotchu ^~^"
     read -p "Shld i make the dir => {$TAR_INS_DIR}? :" CONF
     if [[ "$CONF" =~ ^[Yy]$ ]]; then
