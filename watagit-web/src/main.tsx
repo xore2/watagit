@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from 'react-router-dom' 
 import './index.css'
 import RepoList from './pages/RepoList'   
-import RepoView from './App'
+import RepoView from './pages/RepoView'
 import BlobView from './pages/BlobView'
 
 createRoot(document.getElementById('root')!).render(
