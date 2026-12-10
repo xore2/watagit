@@ -6,8 +6,20 @@ export default function RepoList() {
   const [repos, setRepos] = useState<string[]>([]);
 
   useEffect(() => {
-    setRepos(['watagit']); 
-    /* Later: fetch('http://localhost:8000/index.json').then(r=>r.json()).then(setRepos) */
+    fetch('/api/index.json') 
+      .then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(data => {
+        setRepos(data);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error("Failed to load repo list:", err);
+        setError("Could not load repositories.");
+        setLoading(false);
+      });
   }, []);
 
   return (
@@ -16,9 +28,12 @@ export default function RepoList() {
       <ul className="divide-y">
         {repos.map(name => (
           <li key={name}>
-            <Link to={`/repo/${name}`} className="flex items-center gap-2 py-3 hover:bg-gray-50 px-2 rounded">
-              <FolderGit2 size={16} className="text-gray-500" />
-              <span className="font-medium text-blue-600">{name}</span>
+            <Link 
+              to={`/repo/${name}`} 
+              className="flex items-center gap-2 py-3 hover:bg-gray-50 px-2 rounded transition-colors group"
+            >
+              <FolderGit2 size={16} className="text-gray-400 group-hover:text-blue-500 transition-colors" />
+              <span className="font-medium text-gray-700 group-hover:text-blue-600 transition-colors">{name}</span>
             </Link>
           </li>
         ))}

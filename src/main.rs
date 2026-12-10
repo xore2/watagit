@@ -36,7 +36,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {  // rresult return so ? wo
         std::process::exit(1);
     }
 
-    let repo_pwd = format!("{}/{repo_arg}", root.trim_end_matches('/'));
+    let repo_pwd = format!("{}/{repo_arg}", root.trim_end_matches('/')); // pwd for path , unix propaganda yk 
     let status = Command::new(service).arg(&repo_pwd).status().expect("cant spawn git ");
     std::process::exit(status.code().unwrap_or(1))
 }

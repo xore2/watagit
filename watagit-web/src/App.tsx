@@ -1,4 +1,3 @@
-// src/App.tsx (or wherever your RepoView lives)
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { FileText, GitCommit, Clock, User, AlertCircle } from 'lucide-react';
