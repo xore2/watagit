@@ -50,10 +50,7 @@ echo "> Installin hooks _<"
 sudo install -d -o "$GIT_USER" -g "$GIT_USER" "$ROOT" "$ROOT/json" "$ROOT/repo"
 sudo install -d "$ROOT/hooks"
 
-read -p "Should i install hooks to $SCRIPT_PATH? [Y/n]: " GG || GG=Y
-if [[ "${GG:-Y}" =~ ^[Nn]$ ]]; then
-    read -p "So where shld i do? :" SCRIPT_PATH
-fi
+echo "Installin hooks to $SCRIPT_PATH _<"
 
 printf '%s\n' "$SCRIPT" | sudo tee "$SCRIPT_PATH" >/dev/null
 sudo chmod 0755 "$SCRIPT_PATH"
