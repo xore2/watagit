@@ -4,6 +4,7 @@ set -e
 ROOT="/srv/git"
 TAR_INS_DIR="/usr/local/bin"
 TMP_DIR="/tmp/watagit"
+GIT_USER="${GIT_USER:-git}"
 
 echo ">>>> Starin installation :3"
 curl -L "https://github.com/xore2/watagit/releases/download/v1/watagit" -o "$TMP_DIR"
@@ -33,8 +34,36 @@ else
 fi
 
 sudo chmod +x "${TAR_INS_DIR}/watagit"
-sudo mkdir $ROOT/json 
-sudo install -d ${TAR_INS_DIR}/templates
-sudo echo -e "[core] \n hooksPath = ${TAR_INS_DIR}/hooks" > /srv/git/templates/config  
+sudo mkdir ${ROOT}/json 
 sudo watagit -u
+
+sudo install -d -o "$GIT_USER" -g "$GIT_USER" "$ROOT" "$ROOT/json" "$ROOT/repo"
+sudo install -d "$ROOT/hooks"
+
+sudo tee "$ROOT/hooks/post-receive" >/dev/null <<EOF
+
+#!/bin/sh
+(
+  exec 9>${ROOT}/.watagit.lock
+  flock -n 9 || exit 0
+  ${TAR_INS_DIR}/watagit -u >>${ROOT}/watagit.log 2>&1
+) &
+exit 0
+EOF
+
+sudo chmod 0755 "$ROOT/hooks/post-receive"
+sudo chown "$GIT_USER:$GIT_USER" "$ROOT/hooks/post-receive"
+sudo install -o "$GIT_USER" -g "$GIT_USER" -m 0644 /dev/null "$ROOT/.watagit.lock"
+sudo tee "$ROOT/templates/config" >/dev/null <<'EOF'
+[core]
+    hooksPath = /srv/git/hooks
+EOF
+
+sudo git config --system init.templateDir "$ROOT/templates"
+
+for r in "$ROOT"/*.git; do
+    [ -d "$r" ] || continue
+    sudo -u "$GIT_USER" git -C "$r" config core.hooksPath "$ROOT/hooks"
+done
+
 echo "> Donnneeee youre good to go"
