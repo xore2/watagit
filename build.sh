@@ -5,7 +5,16 @@ ROOT="/srv/git"
 TAR_INS_DIR="/usr/local/bin"
 TMP_DIR="/tmp/watagit"
 GIT_USER="${GIT_USER:-git}"
-
+SCRIPT="
+#!/bin/sh
+(
+  exec 9>${ROOT}/.watagit.lock
+  flock -n 9 || exit 0
+  ${TAR_INS_DIR}/watagit -u >>${ROOT}/watagit.log 2>&1
+) &
+exit 0
+"
+SCRIPT_PATH="$ROOT/hooks/post-receive"
 echo ">>>> Starin installation :3"
 curl -L "https://github.com/xore2/watagit/releases/download/v1/watagit" -o "$TMP_DIR"
 
@@ -36,20 +45,17 @@ fi
 sudo chmod +x "${TAR_INS_DIR}/watagit"
 sudo mkdir ${ROOT}/json 
 sudo watagit -u
-
+echo "> Installin hooks _<"
 sudo install -d -o "$GIT_USER" -g "$GIT_USER" "$ROOT" "$ROOT/json" "$ROOT/repo"
 sudo install -d "$ROOT/hooks"
-
-sudo tee "$ROOT/hooks/post-receive" >/dev/null <<EOF
-
-#!/bin/sh
-(
-  exec 9>${ROOT}/.watagit.lock
-  flock -n 9 || exit 0
-  ${TAR_INS_DIR}/watagit -u >>${ROOT}/watagit.log 2>&1
-) &
-exit 0
+read -p "shld i write $SCRIPT to $SCRIPT_PATH" GG
+if [[ "$GG" =~ ^[Nn]$ ]]; then
+    exit 0
+else
+sudo tee "$SCRIPT_PATH" >/dev/null <<EOF
+$SCRIPT
 EOF
+fi
 
 sudo chmod 0755 "$ROOT/hooks/post-receive"
 sudo chown "$GIT_USER:$GIT_USER" "$ROOT/hooks/post-receive"
