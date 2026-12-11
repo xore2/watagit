@@ -1,17 +1,17 @@
 #!/bin/bash
 set -e 
-
 ROOT="/srv/git"
 TAR_INS_DIR="/opt/bin"
 TMP_DIR="/tmp/watagit"
 GIT_USER="${GIT_USER:-git}"
 SCRIPT_PATH="$ROOT/hooks/post-receive"
+CONF="Y"
 echo ">>>> Starin installation :3"
-
+sudo chown -R git:git /srv/git
 curl -Lf "https://github.com/xore2/watagit/releases/download/v1/watagit" -o "$TMP_DIR"
 
 echo "> package installed to $TMP_DIR "
-read -p "> Shld i install it to $TAR_INS_DIR ? :" CONFIRM
+read -p "> Shld i install it to $TAR_INS_DIR ? [Y/N] :" CONFIRM
 
 if [[ "$CONFIRM" =~ ^[Nn]$ ]]; then
     read -p "> So where shld i download it? Tell me :" TAR_INS_DIR
@@ -25,12 +25,13 @@ else
     sleep 0.7
     echo "> but worry not i gotchu ^~^"
     read -p "Shld i make the dir => {$TAR_INS_DIR}? :" CONF
-    if [[ "$CONF" =~ ^[Yy]$ ]]; then
-        sudo mkdir -p "$TAR_INS_DIR"
-    else
-        echo "> Exiting :c"
-        exit 0;
-    fi
+fi
+
+if [[ "$CONF" =~ ^[Yy]$ ]]; then
+    sudo mkdir -p "$TAR_INS_DIR"
+else
+    echo "> Exiting :c"
+    exit 0;
 fi
 
 SCRIPT="
@@ -64,9 +65,10 @@ EOF
 
 sudo git config --system init.templateDir "$ROOT/templates"
 
-for r in "$ROOT"/*.git; do
+for r in /srv/git/*.git; do
     [ -d "$r" ] || continue
-    sudo -u "$GIT_USER" git -C "$r" config core.hooksPath "$ROOT/hooks"
+    [ -f "$r/HEAD" ] || continue
+    sudo -u git git -C "$r" config core.hooksPath /srv/git/hooks
 done
 
 sudo -u "$GIT_USER" "$TAR_INS_DIR/watagit" -u
