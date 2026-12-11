@@ -2,7 +2,7 @@
 set -e 
 
 ROOT="/srv/git"
-TAR_INS_DIR="/usr/local/bin"
+TAR_INS_DIR="/opt/bin"
 TMP_DIR="/tmp/watagit"
 GIT_USER="${GIT_USER:-git}"
 SCRIPT="
@@ -19,7 +19,7 @@ echo ">>>> Starin installation :3"
 curl -L "https://github.com/xore2/watagit/releases/download/v1/watagit" -o "$TMP_DIR"
 
 echo "> package installed to $TMP_DIR "
-
+sudo mkdir $TAR_INS_DIR
 read -p "> Shld i install it to $TAR_INS_DIR ? :" CONFIRM
 
 if [[ "$CONFIRM" =~ ^[Nn]$ ]]; then
@@ -44,11 +44,11 @@ fi
 
 sudo chmod +x "${TAR_INS_DIR}/watagit"
 sudo mkdir ${ROOT}/json 
-sudo watagit -u
+sudo mkdir ${ROOT}/templates
 echo "> Installin hooks _<"
 sudo install -d -o "$GIT_USER" -g "$GIT_USER" "$ROOT" "$ROOT/json" "$ROOT/repo"
 sudo install -d "$ROOT/hooks"
-read -p "shld i write $SCRIPT to $SCRIPT_PATH" GG
+read -p "shld i write $SCRIPT to $SCRIPT_PATH [Y/N]:" GG
 if [[ "$GG" =~ ^[Nn]$ ]]; then
     exit 0
 else
@@ -71,5 +71,7 @@ for r in "$ROOT"/*.git; do
     [ -d "$r" ] || continue
     sudo -u "$GIT_USER" git -C "$r" config core.hooksPath "$ROOT/hooks"
 done
+
+sudo -u $GIT_USER watagit -u
 
 echo "> Donnneeee youre good to go"
