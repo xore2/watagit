@@ -5,21 +5,12 @@ ROOT="/srv/git"
 TAR_INS_DIR="/opt/bin"
 TMP_DIR="/tmp/watagit"
 GIT_USER="${GIT_USER:-git}"
-SCRIPT="
-#!/bin/sh
-(
-  exec 9>${ROOT}/.watagit.lock
-  flock -n 9 || exit 0
-  ${TAR_INS_DIR}/watagit -u >>${ROOT}/watagit.log 2>&1
-) &
-exit 0
-"
 SCRIPT_PATH="$ROOT/hooks/post-receive"
 echo ">>>> Starin installation :3"
-curl -L "https://github.com/xore2/watagit/releases/download/v1/watagit" -o "$TMP_DIR"
+
+curl -Lf "https://github.com/xore2/watagit/releases/download/v1/watagit" -o "$TMP_DIR"
 
 echo "> package installed to $TMP_DIR "
-sudo mkdir $TAR_INS_DIR
 read -p "> Shld i install it to $TAR_INS_DIR ? :" CONFIRM
 
 if [[ "$CONFIRM" =~ ^[Nn]$ ]]; then
@@ -42,27 +33,36 @@ else
     fi
 fi
 
+SCRIPT="
+#!/bin/sh
+(
+  exec 9>${ROOT}/.watagit.lock
+  flock -n 9 || exit 0
+  ${TAR_INS_DIR}/watagit -u >>${ROOT}/watagit.log 2>&1
+) &
+exit 0
+"
+
 sudo chmod +x "${TAR_INS_DIR}/watagit"
-sudo mkdir ${ROOT}/json 
-sudo mkdir ${ROOT}/templates
+sudo mkdir -p ${ROOT}/json 
+sudo mkdir -p ${ROOT}/templates
 echo "> Installin hooks _<"
 sudo install -d -o "$GIT_USER" -g "$GIT_USER" "$ROOT" "$ROOT/json" "$ROOT/repo"
 sudo install -d "$ROOT/hooks"
-read -p "shld i write $SCRIPT to $SCRIPT_PATH [Y/N]:" GG
-if [[ "$GG" =~ ^[Nn]$ ]]; then
-    exit 0
-else
-sudo tee "$SCRIPT_PATH" >/dev/null <<EOF
-$SCRIPT
-EOF
+
+read -p "Should i install hooks to $SCRIPT_PATH? [Y/n]: " GG || GG=Y
+if [[ "${GG:-Y}" =~ ^[Nn]$ ]]; then
+    read -p "So where shld i do? :" SCRIPT_PATH
 fi
 
-sudo chmod 0755 "$ROOT/hooks/post-receive"
-sudo chown "$GIT_USER:$GIT_USER" "$ROOT/hooks/post-receive"
+printf '%s\n' "$SCRIPT" | sudo tee "$SCRIPT_PATH" >/dev/null
+sudo chmod 0755 "$SCRIPT_PATH"
+sudo chown "$GIT_USER:$GIT_USER" "$SCRIPT_PATH"
+
 sudo install -o "$GIT_USER" -g "$GIT_USER" -m 0644 /dev/null "$ROOT/.watagit.lock"
-sudo tee "$ROOT/templates/config" >/dev/null <<'EOF'
+sudo tee "$ROOT/templates/config" >/dev/null <<EOF
 [core]
-    hooksPath = /srv/git/hooks
+    hooksPath = ${ROOT}/hooks
 EOF
 
 sudo git config --system init.templateDir "$ROOT/templates"
@@ -72,6 +72,6 @@ for r in "$ROOT"/*.git; do
     sudo -u "$GIT_USER" git -C "$r" config core.hooksPath "$ROOT/hooks"
 done
 
-sudo -u $GIT_USER watagit -u
+sudo -u "$GIT_USER" "$TAR_INS_DIR/watagit" -u
 
 echo "> Donnneeee youre good to go"
