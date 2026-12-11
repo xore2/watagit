@@ -71,4 +71,4 @@ done
 
 sudo -u "$GIT_USER" "$TAR_INS_DIR/watagit" -u
 
-echo "> Donnneeee youre good to go"
+echo "> Donnneeee youre good to go :3 "

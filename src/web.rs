@@ -1,7 +1,6 @@
 use crate::tree::{get_info, get_tree};
 use crate::diff::fetch_commits;
 use std::fs;
-use serde::Serialize;
 use std::process::{Command, Stdio};
 
 #[derive(serde::Serialize)]
@@ -22,8 +21,7 @@ pub fn dump() -> Result<(), Box<dyn std::error::Error>> {
         let name = e.file_name().to_string_lossy().into_owned();
         if !name.ends_with(".git") { continue; }
         let repo_name = name.trim_end_matches(".git");
-
-        let data = RepoJson {
+let data = RepoJson {
             info: get_info(repo_name)?,
             tree: get_tree(repo_name)?,
             commits: fetch_commits(repo_name)?,

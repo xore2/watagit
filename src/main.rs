@@ -10,7 +10,7 @@ mod diff;
 fn main() -> Result<(), Box<dyn std::error::Error>> {  // rresult return so ? works in main
     let args: Vec<String> = env::args().collect();
 
-    if args.get(1).map(|s| s.as_str()) == Some("-u").is_some() {  // in big codes small bugs always appear haha
+    if args.get(1).map(|s| s.as_str()) == Some("-u") {  // in big codes small bugs always appear haha
         web::dump()?;
         return Ok(());  // was bare return , gotta match result
     }

@@ -1,6 +1,5 @@
 use git2::{Repository, TreeWalkMode, TreeWalkResult};
 use serde::Serialize;
-use std::path::Path;
 
 #[derive(Serialize)]
 pub struct FileEntry {
