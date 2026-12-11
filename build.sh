@@ -34,5 +34,7 @@ fi
 
 sudo chmod +x "${TAR_INS_DIR}/watagit"
 sudo mkdir $ROOT/json 
-sudo watagit -p
+sudo install -d ${TAR_INS_DIR}/templates
+sudo echo -e "[core] \n hooksPath = ${TAR_INS_DIR}/hooks" > /srv/git/templates/config  
+sudo watagit -u
 echo "> Donnneeee youre good to go"

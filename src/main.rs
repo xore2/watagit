@@ -10,12 +10,12 @@ mod diff;
 fn main() -> Result<(), Box<dyn std::error::Error>> {  // rresult return so ? works in main
     let args: Vec<String> = env::args().collect();
 
-    if args.get(1).map(|s| s.as_str()) == Some("--update") || Some("-u").is_some() {
+    if args.get(1).map(|s| s.as_str()) == Some("-u").is_some() {  // in big codes small bugs always appear haha
         web::dump()?;
         return Ok(());  // was bare return , gotta match result
     }
 
-    let root = if args.get(1).map(|s| s.as_str()) == Some("-r") || Some("--root").is_some() {  // -r refers to root dir
+    let root = if args.get(1).map(|s| s.as_str()) == Some("-r") {  // -r refers to root dir
         args.get(2).cloned().unwrap_or_else(|| "/srv/git".into())  // default back to /srv/git
     } else {
         "/srv/git".into()  // its my def path for git for this proj also test path too lol
