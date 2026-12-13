@@ -2,16 +2,16 @@
 set -e 
 
 if [ -t 1 ]; then
-    RED=$'\033[31m'   
-    NC=$'\033[0m'
-    YLW=$'\033[33m'   
-    Grn=$'\033[32m'  
+    R=$'\033[31m'   
+    N=$'\033[0m'
+    Y=$'\033[33m'   
+    G=$'\033[32m'  
+    O=$'\033[38;5;208m'
 else
-    RED=''
-    NC=''
-    YLW=''   
-    Grn=''  
-
+    R=''
+    N=''
+    Y=''   
+    G=''  
 fi
 
 ROOT="/srv/git"
@@ -20,13 +20,13 @@ TMP_DIR="/tmp/watagit"
 GIT_USER="${GIT_USER:-git}"
 SCRIPT_PATH="$ROOT/hooks/post-receive"
 CONF="Y"
-echo "${YLW}>>>> Starin installation :3 ${NC}"
+echo "${Y}>>>> Starin installation${N}${G} :3 ${N}"
 sudo chown -R git:git /srv/git
 curl -Lf "https://github.com/xore2/watagit/releases/download/v1/watagit" -o "$TMP_DIR"
 
-echo "${YLW}> package installed to $TMP_DIR${N}"
+echo "${G}> package installed to $TMP_DIR${N}"
 
-read -p ">${YLW} Shld i install it to $TAR_INS_DIR ? [Y/N] ${NC}:" CONFIRM
+read -p ">${O} Shld i install it to $TAR_INS_DIR ? [Y/N] ${N}:" CONFIRM
 
 if [[ "$CONFIRM" =~ ^[Nn]$ ]]; then
     read -p "> So where shld i download it? Tell me :" TAR_INS_DIR
@@ -36,16 +36,16 @@ if [ -d "$TAR_INS_DIR" ]; then
     echo "found $TAR_INS_DIR"
     sudo mv /tmp/watagit $TAR_INS_DIR/watagit
 else
-    echo "> Bruh its an empty dir q: "
+    echo ">${Y} Bruh its an empty dir q: ${N}"
     sleep 0.7
-    echo "> but worry not i gotchu ^~^"
-    read -p "Shld i make the dir => {$TAR_INS_DIR}? :" CONF
+    echo "${G}> but worry not i gotchu ^~^ ${N}"
+    read -p "${O}Shld i make the dir => {$TAR_INS_DIR}? ${N}:" CONF
 fi
 
 if [[ "$CONF" =~ ^[Yy]$ ]]; then
     sudo mkdir -p "$TAR_INS_DIR"
 else
-    echo "> Exiting :c"
+    echo "${R} > Exiting :c ${N}"
     exit 0;
 fi
 
@@ -62,7 +62,7 @@ exit 0
 sudo chmod +x "${TAR_INS_DIR}/watagit"
 sudo mkdir -p ${ROOT}/json 
 sudo mkdir -p ${ROOT}/templates
-echo "> Installin hooks _<"
+echo ">${Y} Installin hooks ${N}${G} _< ${N}"
 sudo install -d -o "$GIT_USER" -g "$GIT_USER" "$ROOT" "$ROOT/json" "$ROOT/repo"
 sudo install -d "$ROOT/hooks"
 
@@ -89,4 +89,4 @@ done
 
 sudo -u "$GIT_USER" "$TAR_INS_DIR/watagit" -u
 
-echo "> Donnneeee youre good to go :3 "
+echo ">${G} Donnneeee youre good to go${N}${O}:3 ${N}"
