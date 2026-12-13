@@ -1,5 +1,14 @@
 #!/bin/bash
 set -e 
+
+if [ -t 1 ]; then
+    RED='\033[0;31m'
+    NC='\033[0m' 
+else
+    RED=''
+    NC=''
+fi
+
 ROOT="/srv/git"
 TAR_INS_DIR="/opt/bin"
 TMP_DIR="/tmp/watagit"
@@ -63,6 +72,7 @@ sudo tee "$ROOT/templates/config" >/dev/null <<EOF
     hooksPath = ${ROOT}/hooks
 EOF
 
+echo ">> Warning!!! , it will change systemwide git settings  "
 sudo git config --system init.templateDir "$ROOT/templates"
 
 for r in /srv/git/*.git; do
