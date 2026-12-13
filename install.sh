@@ -25,16 +25,17 @@ TMP_DIR="/tmp/watagit"
 GIT_USER="${GIT_USER:-git}"
 SCRIPT_PATH="$ROOT/hooks/post-receive"
 CONF="Y"
-CONFIG_PATH=/etc/watagit.conf
+CONFIG_PATH=/etc/watagit.txt
 
 echo "${C}>>>> Starin installation${N}${P} :3 ${N}"
-sudo chown -R git:git ${ROOT}
 curl -Lf "https://github.com/xore2/watagit/releases/download/v1.5/watagit" -o "$TMP_DIR"
 
 echo "${G}> package installed to $TMP_DIR${N}"
 
 echo "${C}Makin config at $CONFIG_PATH ${N}"
 touch $CONFIG_PATH
+sudo chown root:"$GIT_USER" "$CONFIG_PATH"
+sudo chmod 640 "$CONFIG_PATH"
 read -p ">${O} Shld i install it to $TAR_INS_DIR ?${N}${Y} [Y/N] ${N}:" CONFIRM
 
 if [[ "$CONFIRM" =~ ^[Nn]$ ]]; then
@@ -57,6 +58,21 @@ else
     echo "${R} > Exiting :c ${N}"
     exit 0;
 fi
+
+echo "the path where everythin will be stored"
+read -p "So can i put ROOT on $ROOT ? [Y/N]" RX
+
+if [[ "$RX" =~ ^[Yy]$ ]]; then
+else
+    read -p "So where shld i put it? :" ROOT
+    echo ""
+fi
+
+echo "Okkk so ROOT is $ROOT :>"
+
+sudo chown -R git:git ${ROOT}
+
+echo "$ROOT" > $CONFIG_PATH
 
 SCRIPT="
 #!/bin/sh
