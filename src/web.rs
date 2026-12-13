@@ -12,7 +12,6 @@ pub struct RepoJson {
 
 pub fn dump() -> Result<(), Box<dyn std::error::Error>> {
     
-    fs::create_dir_all("/srv/git")?; // makes sure it exist also helpful for automation lol
     fs::create_dir_all("/srv/git/repo")?; 
     let mut names: Vec<String> = Vec::new();  // collect for index.json\
 
