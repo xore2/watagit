@@ -13,7 +13,10 @@ else
     R=''
     N=''
     Y=''   
-    G=''  
+    G=''
+    C=''
+    P=''
+    O=''
 fi
 
 ROOT="/srv/git"
@@ -23,7 +26,7 @@ GIT_USER="${GIT_USER:-git}"
 SCRIPT_PATH="$ROOT/hooks/post-receive"
 CONF="Y"
 echo "${C}>>>> Starin installation${N}${P} :3 ${N}"
-sudo chown -R git:git /srv/git
+sudo chown -R git:git ${ROOT}
 curl -Lf "https://github.com/xore2/watagit/releases/download/v1/watagit" -o "$TMP_DIR"
 
 echo "${G}> package installed to $TMP_DIR${N}"
