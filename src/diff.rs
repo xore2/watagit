@@ -10,8 +10,8 @@ pub struct CommitEntry {
     pub diff: String,
 }
 
-pub fn fetch_commits(repo_name: &str) -> Result<Vec<CommitEntry>, Box<dyn std::error::Error>> {
-    let path = format!("/srv/git/{repo_name}.git");
+pub fn fetch_commits(repo_name: &str , root: &str) -> Result<Vec<CommitEntry>, Box<dyn std::error::Error>> {
+    let path = format!("{root}/{repo_name}.git");
     let txt_lim = 50; 
     
     // used -p to include patches/diffs its mostly bugs :sob:

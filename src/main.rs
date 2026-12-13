@@ -11,20 +11,11 @@ mod conf;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {  // rresult return so ? works in main
     let args: Vec<String> = env::args().collect();
-
+    let root = root();
     if args.get(1).map(|s| s.as_str()) == Some("-u") {  // in big codes small bugs always appear haha
-        web::dump()?;
+        web::dump(&root)?;
         return Ok(());  // was bare return , gotta match result
     }
-
-    let x = root();
-    println!("{x}");
-    let root = if args.get(1).map(|s| s.as_str()) == Some("-r") {  // -r refers to root dir
-        args.get(2).cloned().unwrap_or_else(|| "/srv/git".into())  // default back to /srv/git
-    } else {
-        "/srv/git".into()  // its my def path for git for this proj also test path too lol
-    };
-
     let raw = env::var("SSH_ORIGINAL_COMMAND").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| env::args().last().unwrap_or_default());
 
     let (service, repo_arg) = if let Some(rest) = raw.strip_prefix("git-upload-pack ") {

@@ -10,35 +10,34 @@ pub struct RepoJson {
     commits: Vec<crate::diff::CommitEntry>,
 }
 
-pub fn dump() -> Result<(), Box<dyn std::error::Error>> {
+pub fn dump(root: &str) -> Result<(), Box<dyn std::error::Error>> {
     
-    fs::create_dir_all("/srv/git/repo")?; 
-    let mut names: Vec<String> = Vec::new();  // collect for index.json\
+    let mut names: Vec<String> = Vec::new();  // collect for index.json
 
-    for entry in fs::read_dir("/srv/git")? {
+    for entry in fs::read_dir("{root}")? {
         let e = entry?;
         let name = e.file_name().to_string_lossy().into_owned();
         if !name.ends_with(".git") { continue; }
         let repo_name = name.trim_end_matches(".git");
 let data = RepoJson {
-            info: get_info(repo_name)?,
-            tree: get_tree(repo_name)?,
-            commits: fetch_commits(repo_name)?,
+            info: get_info(repo_name, root)?,
+            tree: get_tree(repo_name, root)?,
+            commits: fetch_commits(repo_name, root)?,
         };
         
         let json = serde_json::to_string_pretty(&data)?;
-        let file_path = format!("/srv/git/json/{}.json", repo_name);
+        let file_path = format!("{root}/json/{}.json", repo_name);
         fs::write(&file_path, json)?;
         // inside the loop to ensure we only include repos that were successfully processed
         names.push(repo_name.to_string());
 
-        let dest = format!("/srv/git/repo/{}", repo_name);
+        let dest = format!("{root}/repo/{}", repo_name);
         let _ = fs::remove_dir_all(&dest);  // wipe old checkout so deleted files don't stick its ass
         fs::create_dir_all(&dest)?;
         
         // tar -x -C /srv/git/repo/{repo_name}
         let mut archive = Command::new("git")
-            .args(["-C", &format!("/srv/git/{}.git", repo_name), "archive", "HEAD"])
+            .args(["-C", &format!("{root}/{}.git", repo_name), "archive", "HEAD"])
             .stdout(Stdio::piped())
             .spawn()?;
             
@@ -49,6 +48,6 @@ let data = RepoJson {
             
         archive.wait()?;
     }
-    fs::write("/srv/git/index.json", serde_json::to_string(&names)?)?;
+    fs::write("{root}/index.json", serde_json::to_string(&names)?)?;
     Ok(())
 }
