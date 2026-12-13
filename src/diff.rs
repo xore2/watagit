@@ -1,4 +1,3 @@
-// src/diff.rs
 use std::process::Command;
 use serde::Serialize;
 

@@ -25,12 +25,16 @@ TMP_DIR="/tmp/watagit"
 GIT_USER="${GIT_USER:-git}"
 SCRIPT_PATH="$ROOT/hooks/post-receive"
 CONF="Y"
+CONFIG_PATH=/etc/watagit.conf
+
 echo "${C}>>>> Starin installation${N}${P} :3 ${N}"
 sudo chown -R git:git ${ROOT}
-curl -Lf "https://github.com/xore2/watagit/releases/download/v1/watagit" -o "$TMP_DIR"
+curl -Lf "https://github.com/xore2/watagit/releases/download/v1.5/watagit" -o "$TMP_DIR"
 
 echo "${G}> package installed to $TMP_DIR${N}"
 
+echo "${C}Makin config at $CONFIG_PATH ${N}"
+touch $CONFIG_PATH
 read -p ">${O} Shld i install it to $TAR_INS_DIR ?${N}${Y} [Y/N] ${N}:" CONFIRM
 
 if [[ "$CONFIRM" =~ ^[Nn]$ ]]; then
