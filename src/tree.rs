@@ -63,20 +63,8 @@ pub fn get_tree(repo_name: &str) -> Result<Vec<FileEntry>, Box<dyn std::error::E
         }
              return TreeWalkResult::Ok;
         })?;
+        Ok(files) // lol i returned wrong thing :sob:
     }
-//                     if let Ok(content) = std::str::from_utf8(blob.content()) {
-//                         files.push(FileEntry {
-//                             path: full_path,
-//                             content: content.to_string(),
-//                         });
-//                     }
-//                 }
-//             }}
-//         TreeWalkResult::Ok
-//     })?;
-
-//     Ok(files)
-// }
 
 fn is_bin(path: &str) -> bool {
     let extention = Path::new(path).extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase(); // the spellin mistake is planned :i_am_aizen:
