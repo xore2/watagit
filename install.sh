@@ -33,7 +33,7 @@ curl -Lf "https://github.com/xore2/watagit/releases/download/v1.5/watagit" -o "$
 echo "${G}> package installed to $TMP_DIR${N}"
 
 echo "${C}Makin config at $CONFIG_PATH ${N}"
-touch $CONFIG_PATH
+sudo touch $CONFIG_PATH
 sudo chown root:"$GIT_USER" "$CONFIG_PATH"
 sudo chmod 640 "$CONFIG_PATH"
 read -p ">${O} Shld i install it to $TAR_INS_DIR ?${N}${Y} [Y/N] ${N}:" CONFIRM
@@ -59,20 +59,20 @@ else
     exit 0;
 fi
 
-echo "the path where everythin will be stored"
+echo "ROOT is the path where everythin will be stored"
 read -p "So can i put ROOT on $ROOT ? [Y/N]" RX
 
 if [[ "$RX" =~ ^[Yy]$ ]]; then
+    echo ""
 else
     read -p "So where shld i put it? :" ROOT
-    echo ""
 fi
 
 echo "Okkk so ROOT is $ROOT :>"
 
 sudo chown -R git:git ${ROOT}
 
-echo "$ROOT" > $CONFIG_PATH
+echo "$ROOT" | sudo tee $CONFIG_PATH > /dev/null
 
 SCRIPT="
 #!/bin/sh
@@ -108,10 +108,10 @@ EOF
 echo ">> ${R}Warning!!! , it will change systemwide git settings ${N} "
 sudo git config --system init.templateDir "$ROOT/templates"
 
-for r in /srv/git/*.git; do
+for r in ${ROOT}*/.git; do
     [ -d "$r" ] || continue
     [ -f "$r/HEAD" ] || continue
-    sudo -u git git -C "$r" config core.hooksPath /srv/git/hooks
+    sudo -u git git -C "$r" config core.hooksPath ${ROOT}/hooks
 done
 
 sudo -u "$GIT_USER" "$TAR_INS_DIR/watagit" -u
