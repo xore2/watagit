@@ -2,11 +2,16 @@
 set -e 
 
 if [ -t 1 ]; then
-    RED='\033[0;31m'
-    NC='\033[0m' 
+    RED=$'\033[31m'   
+    NC=$'\033[0m'
+    YLW=$'\033[33m'   
+    Grn=$'\033[32m'  
 else
     RED=''
     NC=''
+    YLW=''   
+    Grn=''  
+
 fi
 
 ROOT="/srv/git"
@@ -15,12 +20,13 @@ TMP_DIR="/tmp/watagit"
 GIT_USER="${GIT_USER:-git}"
 SCRIPT_PATH="$ROOT/hooks/post-receive"
 CONF="Y"
-echo ">>>> Starin installation :3"
+echo "${YLW}>>>> Starin installation :3 ${NC}"
 sudo chown -R git:git /srv/git
 curl -Lf "https://github.com/xore2/watagit/releases/download/v1/watagit" -o "$TMP_DIR"
 
-echo "> package installed to $TMP_DIR "
-read -p "> Shld i install it to $TAR_INS_DIR ? [Y/N] :" CONFIRM
+echo "${YLW}> package installed to $TMP_DIR${N}"
+
+read -p ">${YLW} Shld i install it to $TAR_INS_DIR ? [Y/N] ${NC}:" CONFIRM
 
 if [[ "$CONFIRM" =~ ^[Nn]$ ]]; then
     read -p "> So where shld i download it? Tell me :" TAR_INS_DIR
