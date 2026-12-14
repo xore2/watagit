@@ -1,4 +1,5 @@
 #!/bin/bash
+# this was handwritten by and single dev , no ai was used to write this script :3
 set -e 
 
 if [ -t 1 ]; then
@@ -32,10 +33,6 @@ curl -Lf "https://github.com/xore2/watagit/releases/download/v1.5/watagit" -o "$
 
 echo "${G}> package installed to $TMP_DIR${N}"
 
-echo "${C}Makin config at $CONFIG_PATH ${N}"
-sudo touch $CONFIG_PATH
-sudo chown root:"$GIT_USER" "$CONFIG_PATH"
-sudo chmod 640 "$CONFIG_PATH"
 read -p ">${O} Shld i install it to $TAR_INS_DIR ?${N}${Y} [Y/N] ${N}:" CONFIRM
 
 if [[ "$CONFIRM" =~ ^[Nn]$ ]]; then
@@ -72,8 +69,6 @@ echo "Okkk so ROOT is $ROOT :>"
 
 sudo chown -R git:git ${ROOT}
 
-echo "$ROOT" | sudo tee $CONFIG_PATH > /dev/null
-
 SCRIPT="
 #!/bin/sh
 TAR_INS_DIR=${TAR_INS_DIR}
@@ -81,7 +76,7 @@ ROOT=${ROOT}
 (
   exec 9>${ROOT}/.watagit.lock
   flock -n 9 || exit 0
-  ${TAR_INS_DIR}/watagit -u >>${ROOT}/watagit.log 2>&1
+  ${TAR_INS_DIR}/watagit -r ${ROOT} >>${ROOT}/watagit.log 2>&1
 ) &
 exit 0
 "
