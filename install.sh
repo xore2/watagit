@@ -23,12 +23,33 @@ fi
 ROOT="/srv/git"
 TAR_INS_DIR="/opt/bin"
 TMP_DIR="/tmp/watagit"
-GIT_USER="${GIT_USER:-git}"
 SCRIPT_PATH="$ROOT/hooks/post-receive"
 CONF="Y"
 CONFIG_PATH=/etc/watagit.txt
+SSH_DIR="/home/${GIT_USER}/.ssh"
 
 echo "${C}>>>> Starin installation${N}${P} :3 ${N}"
+
+echo "> Checkin for git users "
+
+if ! id "$GIT_USER" &>/dev/null; then
+    echo ">> No git user found , creatin one for ya :3 "
+    sudo useradd -m -s /usr/sbin/nologin -c "git" "$GIT_USER"
+    echo "> Created git user _< "
+else 
+    echo ">> Git user ${GIT_USER} already exists nya"
+    read -p "> Reuse or can i del ${GIT_USER} and make new one? [Y/N] :" USR
+fi
+
+if [[ "$USR" =~ ^[Yy]$ ]]; then
+    echo "> reusin $GIT_USER _< "
+    SSH_DIR="/home/${GIT_USER}/.ssh"
+else
+  sudo userdel -r $GIT_USER 
+fi
+
+
+
 curl -Lf "https://github.com/xore2/watagit/releases/download/v1.5/watagit" -o "$TMP_DIR"
 
 echo "${G}> package installed to $TMP_DIR${N}"
