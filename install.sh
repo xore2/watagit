@@ -56,16 +56,16 @@ else
     exit 0;
 fi
 
-echo "ROOT is the path where everythin will be stored"
-read -p "So can i put ROOT on $ROOT ? [Y/N]" RX
+echo "${C}ROOT is the path where everythin will be stored${N}"
+read -p "${O}So can i put ROOT on $ROOT ?${N}${C} [Y/N]${N}" RX
 
 if [[ "$RX" =~ ^[Yy]$ ]]; then
     echo ""
 else
-    read -p "So where shld i put it? :" ROOT
+    read -p "${O}So where shld i put it?${N} :" ROOT
 fi
 
-echo "Okkk so ROOT is $ROOT :>"
+echo "${G}Okkk so ROOT is $ROOT :>${N}"
 
 sudo chown -R git:git ${ROOT}
 
@@ -109,6 +109,6 @@ for r in ${ROOT}*/.git; do
     sudo -u git git -C "$r" config core.hooksPath ${ROOT}/hooks
 done
 
-sudo -u "$GIT_USER" "$TAR_INS_DIR/watagit" -u
+sudo -u "$GIT_USER" "$TAR_INS_DIR/watagit" -r /srv/git
 
 echo ">${G} Donnneeee youre good to go${N}${P}:3 ${N}"
