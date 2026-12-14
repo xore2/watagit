@@ -10,11 +10,15 @@ mod diff;
 fn main() -> Result<(), Box<dyn std::error::Error>> {  // rresult return so ? works in main
     let args: Vec<String> = env::args().collect();
 
-    if args.get(1).map(|s| s.as_str()) == Some("-r") {  // -r refers to root dir
-    let root = args.get(2).cloned().unwrap_or_else(|| "/srv/git".into());  // default back to /srv/git
-    web::dump(&root);
-    root // shit i was actually strugling to write basic rust syntax :sob:
-    }
+    let root = if args.get(1).map(|s| s.as_str()) == Some("-r") {  // -r refers to root dir
+        let root_dir = args.get(2).cloned().unwrap_or_else(|| "/srv/git".into());  // default back to /srv/git
+        web::dump(&root_dir);
+    root_dir // shit i was actually strugling to write basic rust syntax :sob:
+    } else {
+        let root = String::from("/srv/git");
+        web::dump(&root);
+        root
+    };
     
 
     let raw = env::var("SSH_ORIGINAL_COMMAND").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| env::args().last().unwrap_or_default());
