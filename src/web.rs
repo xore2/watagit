@@ -14,7 +14,9 @@ pub fn dump(root: &String) -> Result<(), Box<dyn std::error::Error>> {
     
     let mut names: Vec<String> = Vec::new();  // collect for index.json
 
-    for entry in fs::read_dir("{root}")? {
+    // I KNOW THERES NO DIR CREATION BUT ITS PLANNED , i am aizen after all
+
+    for entry in fs::read_dir(root)? {
         let e = entry?;
         let name = e.file_name().to_string_lossy().into_owned();
         if !name.ends_with(".git") { continue; }
@@ -36,18 +38,14 @@ let data = RepoJson {
         fs::create_dir_all(&dest)?;
         
         // tar -x -C /srv/git/repo/{repo_name}
-        let mut archive = Command::new("git")
-            .args(["-C", &format!("{root}/{}.git", repo_name), "archive", "HEAD"])
-            .stdout(Stdio::piped())
-            .spawn()?;
-            
-        Command::new("tar")
-            .args(["-x", "-C", &dest])
-            .stdin(archive.stdout.take().unwrap())
-            .status()?;
-            
+
+        let mut archive = Command::new("git").args(["-C", &format!("{root}/{}.git", repo_name), "archive", "HEAD"]).stdout(Stdio::piped()).spawn()?;
+
+        Command::new("tar").args(["-x", "-C", &dest]).stdin(archive.stdout.take().unwrap()).status()?;
+
         archive.wait()?;
     }
-    fs::write("{root}/index.json", serde_json::to_string(&names)?)?;
+    
+    fs::write(format!("{root}/index.json"), serde_json::to_string(&names)?)?; // bruh i didnt had the format and it made {root}/index.json on dryruns :sobb:
     Ok(())
 }
