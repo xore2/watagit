@@ -27,26 +27,38 @@ SCRIPT_PATH="$ROOT/hooks/post-receive"
 CONF="Y"
 CONFIG_PATH=/etc/watagit.txt
 SSH_DIR="/home/${GIT_USER}/.ssh"
+DEF_GIT_USER="${GIT_USER:-git}"
 
 echo "${C}>>>> Starin installation${N}${P} :3 ${N}"
 
 echo "> Checkin for git users "
 
 if ! id "$GIT_USER" &>/dev/null; then
+    GIT_USER=$DEF_GIT_USER
     echo ">> No git user found , creatin one for ya :3 "
-    sudo useradd -m -s /usr/sbin/nologin -c "git" "$GIT_USER"
+    set +e
+    sudo useradd -m -s /usr/sbin/nologin "$GIT_USER"
+    status=$?
+    set -e
+    if ! "$status" = "0"; then
+        exit 1
+    else
+        sudo usermod -s /usr/sbin/nologin -c "git" "$GIT_USER"
+    fi
+
     echo "> Created git user _< "
 else 
     echo ">> Git user ${GIT_USER} already exists nya"
-    read -p "> Reuse or can i del ${GIT_USER} and make new one? [Y/N] :" USR
+    echo ">> Reusin $GIT_USER's home "
 fi
 
-if [[ "$USR" =~ ^[Yy]$ ]]; then
-    echo "> reusin $GIT_USER _< "
-    SSH_DIR="/home/${GIT_USER}/.ssh"
-else
-  sudo userdel -r $GIT_USER 
+if [ -d "/home/$GIT_USER" ]; then
+    echo "> found home at /home/$GIT_USER "
+else 
+    echo "> cant find"
+    exit 1
 fi
+
 
 
 
