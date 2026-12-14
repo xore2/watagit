@@ -10,7 +10,7 @@ pub struct RepoJson {
     commits: Vec<crate::diff::CommitEntry>,
 }
 
-pub fn dump(root: &str) -> Result<(), Box<dyn std::error::Error>> {
+pub fn dump(root: &String) -> Result<(), Box<dyn std::error::Error>> {
     
     let mut names: Vec<String> = Vec::new();  // collect for index.json
 
