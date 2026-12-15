@@ -37,14 +37,15 @@ if ! id "$GIT_USER" &>/dev/null; then
     GIT_USER=$DEF_GIT_USER
     echo ">> No git user found , creatin one for ya :3 "
     set +e
-    sudo useradd -m -s /usr/sbin/nologin "$GIT_USER"
+    sudo useradd -d /var/lib/$GIT_USER -m -s /usr/sbin/nologin "$GIT_USER"
     status=$?
     set -e
     if ! [ $status -ne 0 ]; then
         echo "> Created git user _< "
     else
-        sudo usermod -d /home/$GIT_USER -s /usr/sbin/nologin -c "git" "$GIT_USER"
+        sudo usermod -d /var/lib/$GIT_USER -s /usr/sbin/nologin -c "git" "$GIT_USER"
         echo "made the current $GIT_USER nologin"
+        sudo mkdir -p /var/lib/$GIT_USER
     fi
 
 else 
@@ -52,7 +53,7 @@ else
     echo ">> Reusin $GIT_USER's home "
 fi
 
-GIT_HOME=$(sudo getent passwd git | cut -d: -f6)
+GIT_HOME=$(sudo getent passwd $GIT_USER | cut -d: -f6)
 
 if [ -d "$GIT_HOME" ]; then
     echo "> found home at $GIT_HOME"
