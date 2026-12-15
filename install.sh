@@ -31,34 +31,34 @@ DEF_GIT_USER="${GIT_USER:-gitusr}"
 
 echo "${C}>>>> Starin installation${N}${P} :3 ${N}"
 
-echo "> Checkin for git users "
+echo "${C}> Checkin for git users ${N}"
 
 if ! id "$GIT_USER" &>/dev/null; then
     GIT_USER=$DEF_GIT_USER
-    echo ">> No git user found , creatin one for ya :3 "
+    echo "${C} >> No git user found , creatin one for ya${N}${P} :3 ${N}"
     set +e
     sudo useradd -d /var/lib/$GIT_USER -m -s /usr/sbin/nologin "$GIT_USER"
     status=$?
     set -e
     if ! [ $status -ne 0 ]; then
-        echo "> Created git user _< "
+        echo "${G}> Created git user${N}${P} _< ${N}"
     else
         sudo usermod -d /var/lib/$GIT_USER -s /usr/sbin/nologin -c "git" "$GIT_USER"
-        echo "made the current $GIT_USER nologin"
+        echo "${Y}made the current $GIT_USER nologin${N}"
         sudo mkdir -p /var/lib/$GIT_USER
     fi
 
 else 
-    echo ">> Git user ${GIT_USER} already exists nya"
-    echo ">> Reusin $GIT_USER's home "
+    echo "${C}>> Git user ${GIT_USER} already exists${N}${P} nya${N}"
+    echo "${Y}>> Reusin $GIT_USER's home ${N}"
 fi
 
 GIT_HOME=$(sudo getent passwd $GIT_USER | cut -d: -f6)
 
 if [ -d "$GIT_HOME" ]; then
-    echo "> found home at $GIT_HOME"
+    echo "${C}> found home at $GIT_HOME${N}"
 else 
-    echo "> encountered fatal err T~T"
+    echo "${R}> encountered fatal err T~T${N}"
     exit 1
 fi
 
@@ -142,6 +142,7 @@ for r in ${ROOT}*/.git; do
     sudo -u $GIT_USER git -C "$r" config core.hooksPath ${ROOT}/hooks
 done
 
-sudo -u "$GIT_USER" "$TAR_INS_DIR/watagit" -r /srv/git
+echo "> use \"watagit clone {repo_url}\" to add a repo frm a external source :3 "
+# sudo -u "$GIT_USER" "$TAR_INS_DIR/watagit" -r /srv/git
 
 echo ">${G} Donnneeee youre good to go${N}${P}:3 ${N}"
