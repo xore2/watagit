@@ -27,7 +27,7 @@ SCRIPT_PATH="$ROOT/hooks/post-receive"
 CONF="Y"
 CONFIG_PATH=/etc/watagit.txt
 SSH_DIR="/home/${GIT_USER}/.ssh"
-DEF_GIT_USER="${GIT_USER:-git}"
+DEF_GIT_USER="${GIT_USER:-gitusr}"
 
 echo "${C}>>>> Starin installation${N}${P} :3 ${N}"
 
@@ -40,27 +40,26 @@ if ! id "$GIT_USER" &>/dev/null; then
     sudo useradd -m -s /usr/sbin/nologin "$GIT_USER"
     status=$?
     set -e
-    if ! "$status" = "0"; then
-        exit 1
+    if ! [ $status -ne 0 ]; then
+        echo "> Created git user _< "
     else
-        sudo usermod -s /usr/sbin/nologin -c "git" "$GIT_USER"
+        sudo usermod -d /home/$GIT_USER -s /usr/sbin/nologin -c "git" "$GIT_USER"
+        echo "made the current $GIT_USER nologin"
     fi
 
-    echo "> Created git user _< "
 else 
     echo ">> Git user ${GIT_USER} already exists nya"
     echo ">> Reusin $GIT_USER's home "
 fi
 
-if [ -d "/home/$GIT_USER" ]; then
-    echo "> found home at /home/$GIT_USER "
+GIT_HOME=$(sudo getent passwd git | cut -d: -f6)
+
+if [ -d "$GIT_HOME" ]; then
+    echo "> found home at $GIT_HOME"
 else 
-    echo "> cant find"
+    echo "> encountered fatal err T~T"
     exit 1
 fi
-
-
-
 
 curl -Lf "https://github.com/xore2/watagit/releases/download/v1.5/watagit" -o "$TMP_DIR"
 
