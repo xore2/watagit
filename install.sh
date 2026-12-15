@@ -100,7 +100,7 @@ fi
 
 echo "${G}Okkk so ROOT is $ROOT :>${N}"
 
-sudo chown -R git:git ${ROOT}
+sudo chown -R $GIT_USER:$GIT_USER ${ROOT}
 
 SCRIPT="
 #!/bin/sh
@@ -139,7 +139,7 @@ sudo git config --system init.templateDir "$ROOT/templates"
 for r in ${ROOT}*/.git; do
     [ -d "$r" ] || continue
     [ -f "$r/HEAD" ] || continue
-    sudo -u git git -C "$r" config core.hooksPath ${ROOT}/hooks
+    sudo -u $GIT_USER git -C "$r" config core.hooksPath ${ROOT}/hooks
 done
 
 sudo -u "$GIT_USER" "$TAR_INS_DIR/watagit" -r /srv/git
