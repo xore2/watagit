@@ -1,11 +1,11 @@
 // uses => "watagit clone <url>"  
 use std::process::Command;
 use std::env;
-use std::env::var;
+use std::fs;
+use std::io;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
-    // haha copy-ing frm main.rs  
     // ok so i will make my script paste root on /etc/environment hell yeah but wait 
     // i cant do insta update then , ahh it sucks , almost almost almost ,
     // oke i will use the /etc/watagit.txt T_T , i was so excited

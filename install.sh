@@ -136,13 +136,20 @@ EOF
 echo ">> ${R}Warning!!! , it will change systemwide git settings ${N} "
 sudo git config --system init.templateDir "$ROOT/templates"
 
+echo "Installin config on $CONFIG_PATH _<"
+
+sudo touch $CONFIG_PATH
+echo $ROOT | sudo tee $CONFIG_PATH >& /dev/null
+sudo chown -hR $GIT_USER $CONFIG_PATH
+sudo chmod 644 $CONFIG_PATH
+
 for r in ${ROOT}*/.git; do
     [ -d "$r" ] || continue
     [ -f "$r/HEAD" ] || continue
     sudo -u $GIT_USER git -C "$r" config core.hooksPath ${ROOT}/hooks
 done
 
-echo "> use \"watagit clone --mirror {repo_url}\" to add a repo frm a external source :3 "
+echo "> use \"watagit clone {repo_url}\" to add a repo frm a external source :3 "
 echo "> Reminder , use it on server "
 # sudo -u "$GIT_USER" "$TAR_INS_DIR/watagit" -r /srv/git
 
