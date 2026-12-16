@@ -146,17 +146,17 @@ sudo chmod 644 $CONFIG_PATH
 
 echo "Ok so now we will do ssh :3"
 
-sudo chown -hR $GIT_USER $GIT_HOME
 AUTH_PWD=$GIT_HOME/.ssh
-sudo -u $GIT_USER mkdir -p $AUTH_PWD
+sudo mkdir -p $AUTH_PWD
+sudo chown -hR $GIT_USER $GIT_HOME
 AUTH_KEY="$AUTH_PWD"/authorized_keys
-sudo -u $GIT_USER touch $AUTH_KEYS
+sudo -u $GIT_USER touch $AUTH_KEY
 echo "gimme ur pub key here |"
 echo "                      v"
 read -p "Public ssh key      :" PUB_KEY
 
 echo $PUB_KEY | sudo -u $GIT_USER tee $AUTH_KEY &> /dev/null
-sudo -u $GIT_USER chmod -R 700 $AUTH_PWD
+sudo chmod -R 700 $AUTH_PWD
 
 for r in ${ROOT}/*.git; do
     [ -d "$r" ] || continue
@@ -164,6 +164,7 @@ for r in ${ROOT}/*.git; do
     sudo -u $GIT_USER git -C "$r" config core.hooksPath ${ROOT}/hooks
 done
 
+echo "export $GIT_USER" | sudo tee /etc/environment &> /dev/null
 echo "> use \"watagit clone {repo_url}\" to add a repo frm a external source :3 "
 echo "> Reminder , use it on server "
 # sudo -u "$GIT_USER" "$TAR_INS_DIR/watagit" -r /srv/git
