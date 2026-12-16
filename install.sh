@@ -55,6 +55,7 @@ else
 fi
 
 GIT_HOME=$(sudo getent passwd $GIT_USER | cut -d: -f6)
+SSH_DIR="$GIT_HOME/.ssh"
 
 if [ -d "$GIT_HOME" ]; then
     echo "${C}> found home at $GIT_HOME${N}"
@@ -140,10 +141,24 @@ echo "Installin config on $CONFIG_PATH _<"
 
 sudo touch $CONFIG_PATH
 echo $ROOT | sudo tee $CONFIG_PATH >& /dev/null
-sudo chown -hR $GIT_USER $CONFIG_PATH
+sudo chown -h $GIT_USER $CONFIG_PATH
 sudo chmod 644 $CONFIG_PATH
 
-for r in ${ROOT}*/.git; do
+echo "Ok so now we will do ssh :3"
+
+sudo chown -hR $GIT_USER $GIT_HOME
+AUTH_PWD=$GIT_HOME/.ssh
+sudo -u $GIT_USER mkdir -p $AUTH_PWD
+AUTH_KEY="$AUTH_PWD"/authorized_keys
+sudo -u $GIT_USER touch $AUTH_KEYS
+echo "gimme ur pub key here |"
+echo "                      v"
+read -p "Public ssh key      :" PUB_KEY
+
+echo $PUB_KEY | sudo -u $GIT_USER tee $AUTH_KEY &> /dev/null
+sudo -u $GIT_USER chmod -R 700 $AUTH_PWD
+
+for r in ${ROOT}/*.git; do
     [ -d "$r" ] || continue
     [ -f "$r/HEAD" ] || continue
     sudo -u $GIT_USER git -C "$r" config core.hooksPath ${ROOT}/hooks
