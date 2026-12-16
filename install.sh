@@ -1,5 +1,6 @@
 #!/bin/bash
 # this was handwritten by and single dev , no ai was used to write this script :3
+# people tends to assume script = ai , but check my commits u will know
 set -e 
 
 if [ -t 1 ]; then
@@ -132,7 +133,6 @@ sudo tee "$ROOT/templates/config" >/dev/null <<EOF
 [core]
     hooksPath = ${ROOT}/hooks
 EOF
-
 echo ">> ${R}Warning!!! , it will change systemwide git settings ${N} "
 sudo git config --system init.templateDir "$ROOT/templates"
 
