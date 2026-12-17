@@ -11,21 +11,21 @@ mod diff;
 // ok so i have decided no more extra shits , i will do everything in one binary :3
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().collect();
+    let root = get_root("/etc/watagit.txt")?; 
+    // keepin the operator for now , later gonna swap with err print , and maybe the later will never come T~T
 
-    if args.get(1).map(|s| s.as_str()) == Some("-r") {
-        let root = args.get(2).cloned().unwrap_or_else(|| "/srv/git".to_string()); // def pwd
-        web::dump(&root)?; // added ? to handle the results (it was painful with the warning)
-        return Ok(());
-    } else if args.get(1).map(|s| s.as_str()) == Some("clone") {
+     if args.get(1).map(|s| s.as_str()) == Some("clone") {
         let Some(url) = args.get(2) else {
             println!(">> the url must be valid");
             std::process::exit(1);
         };
         let status = Command::new("git").arg("clone").arg("--mirror").arg(url).status().expect("diee mf"); 
         // ahh forgot to add .expect() handiling all cases sucks 
+
         std::process::exit(status.code().unwrap_or(1));
     }
-    println!("{:#?}", get_root("/etc/watagit.txt"));
+    web::dump(&root)?; // added ? to handle the results (it was painful with the warning)
+        return Ok(());
     std::process::exit(1);
 }
 
