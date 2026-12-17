@@ -16,16 +16,29 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
      if args.get(1).map(|s| s.as_str()) == Some("clone") {
         let Some(url) = args.get(2) else {
-            println!(">> the url must be valid");
-            std::process::exit(1);
+            println!(">> the url must be valid")
         };
-        let status = Command::new("git").arg("clone").arg("--mirror").arg(url).arg(format!("{root}")).status().expect("diee mf"); 
-        // ahh forgot to add .expect() handiling all cases sucks 
+
+        let repo_name = url.split('/').last().unwrap_or("unknown").trim_end_matches(".git");
+        
+        let repo_pwd = format!("{}/{}.git", root, repo_name);
+// echo ">> Cloning repo frm " wow after doin scripts for such much of time , i am hallucinating like an llm :sob: i wrote sh in rust :sob:
+        
+            println!(" >> Cloning repo frm {url}"); // consise msg bec when debuggin no one wants cute msgs :skull:
+        Command::new("git").arg("clone").arg("--mirror").arg(url).arg(format!("{root}/{repo_name}.git")).status().expect("diee mf"); 
+
+            println!(" >> ");
+// waiiitt i could have made an array without writting those atgs() a few 100 times :sob:
+        Command::new("git").arg("-C").arg(&repo_pwd).arg("config").arg("core.hooksPath").arg(&format!("{}/hooks", root)).status().expect("idc");
+
+            println!(">> ");
+        web::dump(&root)?;
 
         std::process::exit(status.code().unwrap_or(1));
     }
 
     if args.get(1).map(|s| s.as_str()) == Some("help") {
+
         println!("helps incomin");
         std::process::exit(1);
     }

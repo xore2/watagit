@@ -111,7 +111,7 @@ ROOT=${ROOT}
 (
   exec 9>${ROOT}/.watagit.lock
   flock -n 9 || exit 0
-  ${TAR_INS_DIR}/watagit -r ${ROOT} >>${ROOT}/watagit.log 2>&1
+  ${TAR_INS_DIR}/watagit >>${ROOT}/watagit.log 2>&1
 ) &
 exit 0
 "
