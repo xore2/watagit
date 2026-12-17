@@ -17,17 +17,45 @@ pub struct RepoInfo {
     pub time: i64,
 }
 
+// finds a valid branch bec i have suffered enough frm main vs master :sob:
+fn find_first_branch(repo: &Repository) -> Result<(String, git2::Commit), Box<dyn std::error::Error>> {
+    let branches = repo.branches(None)?;
+    for (branch, _type) in branches.flatten() {
+        if let Ok(commit) = branch.get().peel_to_commit() {
+            return Ok((branch.name()?.unwrap_or("unknown").to_string(), commit));
+        }
+    }
+    Err("No valid branches found in repository".into())
+}
+
 pub fn get_info(repo_name: &str, root: &str) -> Result<RepoInfo, Box<dyn std::error::Error>> {
-    // opens the repo and gets the head commit info ig
+    // js opens repo and gets head commit info 
     let repo = Repository::open_bare(format!("{root}/{repo_name}.git"))?;
     let head = repo.head()?;
     let commit = head.peel_to_commit()?;
-    Ok(RepoInfo {  
+    let head_result = repo.head();
+
+    let (branch_name, commit_obj) = match head_result {
+    Ok(head) => {
+        match head.peel_to_commit() {
+            Ok(c) => (head.shorthand().unwrap_or("HEAD").to_string(), c),
+            Err(_) => {
+                // find the first branch as flbck
+                find_first_branch(&repo)?
+            }
+        }
+    },
+    Err(_) => {
+        // js find a branch, same as before
+        find_first_branch(&repo)?
+        }
+    };
+        Ok(RepoInfo {  
         name: repo_name.to_string(),
-        head: commit.id().to_string(),
-        branch: head.shorthand().unwrap_or("HEAD").to_string(),
-        message: commit.summary()?.unwrap_or("").to_string(),
-        time: commit.time().seconds(),
+        head: commit_obj.id().to_string(),
+        branch: branch_name,
+        message: commit_obj.summary()?.unwrap_or("").to_string(),
+        time: commit_obj.time().seconds(),
     })
 }
 
