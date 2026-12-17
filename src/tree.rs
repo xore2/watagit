@@ -18,60 +18,49 @@ pub struct RepoInfo {
     pub time: i64,
 }
 
-// finds a valid branch bec i have suffered enough frm main vs master :sob:
-fn branch(repo: &str) -> Result<(String, git2::Commit), Box<dyn std::error::Error>> {
-    
-    let output = Command::new("git").args(["-C", repo , "rev-parse", "--abbrev-ref", "HEAD"]).output()?;
-    
-    if !output.status.success() {
-        return Err("Failed to resolve HEAD".into());
-    }
-    
-    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
-}
-
-fn head(repo_path: &str) -> Result<String, Box<dyn std::error::Error>> {
-    let output = Command::new("git")
-        .args(["-C", repo_path, "rev-parse", "HEAD"])
-        .output()?;
-        
-    if !output.status.success() {
-        return Err("Failed to resolve HEAD hash".into());
-    }
-    
-    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
-}
-
 pub fn get_info(repo_name: &str, root: &str) -> Result<RepoInfo, Box<dyn std::error::Error>> {
-    // guess what? fuck u old me who wrote this code with this shit 
-    // let repo = Repository::open_bare(format!("{root}/{repo_name}.git"))?;
-    // let head = repo.head()?;
-    // let commit = head.peel_to_commit()?;
-    // let head_result = repo.head();
 
-    // let (branch_name, commit_obj) = match head_result {
-    // Ok(head) => {
-    //     match head.peel_to_commit() {
-    //         Ok(c) => (head.shorthand().unwrap_or("HEAD").to_string(), c),
-    //         Err(_) => {
-    //             // find the first branch as flbck
-    //             find_first_branch(&repo)?
-    //         }
-    //     }
-    // },
-    // Err(_) => {
-    //     // js find a branch, same as before
-    //     find_first_branch(&repo)?
-    //     }
-    // };
-    //     Ok(RepoInfo {  
-    //     name: repo_name.to_string(),
-    //     head: commit_obj.id().to_string(),
-    //     branch: branch_name,
-    //     message: commit_obj.summary()?.unwrap_or("").to_string(),
-    //     time: commit_obj.time().seconds(),
-    // })
+    let repo_path = format!("{root}/{repo_name}.git");
+    // no more git2 shit
+        let branch_output = Command::new("git").args(["-C", &repo_path, "rev-parse", "--abbrev-ref", "HEAD"]).output()?;
 
+    if !branch_output.status.success() {
+    // as git said if rev-parse fails , the repo is very likely empty or autistic 
+    // so mock data eazy , its easier for me , so err handled 
+        return Ok(RepoInfo {
+            name: repo_name.to_string(),
+            head: "".to_string(),
+            branch: "empty".to_string(),
+            message: "No valid HEAD found".to_string(),
+            time: 0,
+        });
+    }
+
+    // fixing tht \n shit and things like tht i already have got many bugs for not handlin tht 
+    let branch_name = String::from_utf8_lossy(&branch_output.stdout).trim().to_string();
+    // unlike git2 what cli git can see through reality , so git cant be wrong :yay:
+    let hash_output = Command::new("git").args(["-C", &repo_path, "rev-parse", "HEAD"]).output()?;
+    if !hash_output.status.success() {
+        return Err("Cant resolv the head".into());
+    }
+
+    let head_hash = String::from_utf8_lossy(&hash_output.stdout).trim().to_string();
+
+    // openin the repo with git2 bec cli has already verified its sound and safe :3
+    let repo = Repository::open_bare(&repo_path)?;
+
+    let oid = git2::Oid::from_str(&head_hash)?;
+    
+    // searchin for commit object 
+    let commit = repo.find_commit(oid)?;
+
+    Ok(RepoInfo {
+        name: repo_name.to_string(),
+        head: head_hash,
+        branch: branch_name,
+        message: commit.summary()?.unwrap_or("").to_string(),
+        time: commit.time().seconds(),
+    })
 }
 
 // fetches the tree and later gets serialized in web
