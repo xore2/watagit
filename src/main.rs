@@ -12,11 +12,14 @@ mod diff;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().collect();
     let root = get_root("/etc/watagit.txt")?; 
+    // println!("{root}");
+
     // keepin the operator for now , later gonna swap with err print , and maybe the later will never come T~T
 
      if args.get(1).map(|s| s.as_str()) == Some("clone") {
         let Some(url) = args.get(2) else {
-            println!(">> the url must be valid")
+            println!(">> the url must be valid");
+        std::process::exit(1);
         };
 
         let repo_name = url.split('/').last().unwrap_or("unknown").trim_end_matches(".git");
@@ -27,25 +30,23 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!(" >> Cloning repo frm {url}"); // consise msg bec when debuggin no one wants cute msgs :skull:
         Command::new("git").arg("clone").arg("--mirror").arg(url).arg(format!("{root}/{repo_name}.git")).status().expect("diee mf"); 
 
-            println!(" >> ");
+            println!(" >> x ");
 // waiiitt i could have made an array without writting those atgs() a few 100 times :sob:
         Command::new("git").arg("-C").arg(&repo_pwd).arg("config").arg("core.hooksPath").arg(&format!("{}/hooks", root)).status().expect("idc");
-
-            println!(">> ");
-        web::dump(&root)?;
-
-        std::process::exit(status.code().unwrap_or(1));
+        
+        std::process::exit(1);
     }
-
+    
     if args.get(1).map(|s| s.as_str()) == Some("help") {
-
+        
         println!("helps incomin");
         std::process::exit(1);
     }
+
+    println!(">> y");
     web::dump(&root)?; // added ? to handle the results (it was painful with the warning)
+    // here web::dump() returns () , i myself was confused and will probably get in future :sob: thts why added ts
         return Ok(());
-
-
 }
 
 fn get_root(path: &str) -> Result<String, Box<dyn std::error::Error>> {
