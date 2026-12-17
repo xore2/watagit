@@ -34,7 +34,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 // waiiitt i could have made an array without writting those atgs() a few 100 times :sob:
         Command::new("git").arg("-C").arg(&repo_pwd).arg("config").arg("core.hooksPath").arg(&format!("{}/hooks", root)).status().expect("idc");
         
-        std::process::exit(1);
+        // std::process::exit(1); yeahh dont want it to exit js after 
     }
     
     if args.get(1).map(|s| s.as_str()) == Some("help") {
@@ -57,6 +57,6 @@ fn get_root(path: &str) -> Result<String, Box<dyn std::error::Error>> {
      }
      // IT DIDNT HAVE FORMAT IMPLEMENTED AND THTS WHY I SUFFERED TIS MUCH , AHHH IT SUCKS AS HEELLLL FCK u 
      // wait i couldve used path directly :skull: 
-    let root = fs::read_to_string(format!("{path}"))?;  
+    let root = fs::read_to_string(format!("{path}"))?.trim().to_string();  
     Ok(root)
 }
