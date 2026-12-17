@@ -19,7 +19,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!(">> the url must be valid");
             std::process::exit(1);
         };
-        let status = Command::new("git").arg("clone").arg("--mirror").arg(url).status().expect("diee mf"); 
+        let status = Command::new("git").arg("clone").arg("--mirror").arg(url).arg(format!("{&root}")).status().expect("diee mf"); 
         // ahh forgot to add .expect() handiling all cases sucks 
 
         std::process::exit(status.code().unwrap_or(1));
@@ -32,8 +32,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 fn get_root(path: &str) -> Result<String, Box<dyn std::error::Error>> {
  
      if !std::path::Path::new(path).exists() {
-        return Err("path => {path} doesnt exist bruh , run the installer first :3".into());
+        // same herrreee too 
+        return Err(format!("path => {path} doesnt exist bruh , run the installer first :3".into()));
      }
-    let root = fs::read_to_string("{path}")?;
+     // IT DIDNT HAVE FORMAT IMPLEMENTED AND THTS WHY I SUFFERED TIS MUCH , AHHH IT SUCKS AS HEELLLL FCK u 
+     // wait i couldve used path directly :skull: 
+    let root = fs::read_to_string(format!("{path}"))?;  
     Ok(root)
 }
