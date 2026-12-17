@@ -1,6 +1,7 @@
 use git2::{Repository, TreeWalkMode, TreeWalkResult};
 use serde::Serialize;
 use std::path::Path;
+use std::process::Command; 
 
 #[derive(Serialize)]
 pub struct FileEntry {
@@ -18,45 +19,59 @@ pub struct RepoInfo {
 }
 
 // finds a valid branch bec i have suffered enough frm main vs master :sob:
-fn find_first_branch(repo: &Repository) -> Result<(String, git2::Commit), Box<dyn std::error::Error>> {
-    let branches = repo.branches(None)?;
-    for (branch, _type) in branches.flatten() {
-        if let Ok(commit) = branch.get().peel_to_commit() {
-            return Ok((branch.name()?.unwrap_or("unknown").to_string(), commit));
-        }
+fn branch(repo: &str) -> Result<(String, git2::Commit), Box<dyn std::error::Error>> {
+    
+    let output = Command::new("git").args(["-C", repo , "rev-parse", "--abbrev-ref", "HEAD"]).output()?;
+    
+    if !output.status.success() {
+        return Err("Failed to resolve HEAD".into());
     }
-    Err("No valid branches found in repository".into())
+    
+    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
+}
+
+fn head(repo_path: &str) -> Result<String, Box<dyn std::error::Error>> {
+    let output = Command::new("git")
+        .args(["-C", repo_path, "rev-parse", "HEAD"])
+        .output()?;
+        
+    if !output.status.success() {
+        return Err("Failed to resolve HEAD hash".into());
+    }
+    
+    Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
 }
 
 pub fn get_info(repo_name: &str, root: &str) -> Result<RepoInfo, Box<dyn std::error::Error>> {
-    // js opens repo and gets head commit info 
-    let repo = Repository::open_bare(format!("{root}/{repo_name}.git"))?;
-    let head = repo.head()?;
-    let commit = head.peel_to_commit()?;
-    let head_result = repo.head();
+    // guess what? fuck u old me who wrote this code with this shit 
+    // let repo = Repository::open_bare(format!("{root}/{repo_name}.git"))?;
+    // let head = repo.head()?;
+    // let commit = head.peel_to_commit()?;
+    // let head_result = repo.head();
 
-    let (branch_name, commit_obj) = match head_result {
-    Ok(head) => {
-        match head.peel_to_commit() {
-            Ok(c) => (head.shorthand().unwrap_or("HEAD").to_string(), c),
-            Err(_) => {
-                // find the first branch as flbck
-                find_first_branch(&repo)?
-            }
-        }
-    },
-    Err(_) => {
-        // js find a branch, same as before
-        find_first_branch(&repo)?
-        }
-    };
-        Ok(RepoInfo {  
-        name: repo_name.to_string(),
-        head: commit_obj.id().to_string(),
-        branch: branch_name,
-        message: commit_obj.summary()?.unwrap_or("").to_string(),
-        time: commit_obj.time().seconds(),
-    })
+    // let (branch_name, commit_obj) = match head_result {
+    // Ok(head) => {
+    //     match head.peel_to_commit() {
+    //         Ok(c) => (head.shorthand().unwrap_or("HEAD").to_string(), c),
+    //         Err(_) => {
+    //             // find the first branch as flbck
+    //             find_first_branch(&repo)?
+    //         }
+    //     }
+    // },
+    // Err(_) => {
+    //     // js find a branch, same as before
+    //     find_first_branch(&repo)?
+    //     }
+    // };
+    //     Ok(RepoInfo {  
+    //     name: repo_name.to_string(),
+    //     head: commit_obj.id().to_string(),
+    //     branch: branch_name,
+    //     message: commit_obj.summary()?.unwrap_or("").to_string(),
+    //     time: commit_obj.time().seconds(),
+    // })
+
 }
 
 // fetches the tree and later gets serialized in web
