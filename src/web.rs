@@ -24,9 +24,10 @@ pub fn dump(root: &String) -> Result<(), Box<dyn std::error::Error>> {
 
         let name = e.file_name().to_string_lossy().into_owned();
         // NOOOOOOOOOOOOOOOO FUCKKKKKKKKKKKKKKK i FORGOT TO ADD .git AHHHHHHHHHHHHHHHHHHHHHHHhh
-        let repo_path = format!("{root}/{name}.git");
+        //the .git wasnt supposed to get added :sobson:
+        let repo_path = format!("{root}/{name}");
         // ah still not resolved let print the path here 
-        println!("{repo_path}");
+        println!(">> frm web {repo_path}");
         // wtf evem teh repo path?
         if !name.ends_with(".git") { continue; }
         let repo_name = name.trim_end_matches(".git");

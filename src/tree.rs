@@ -29,7 +29,7 @@ pub fn get_info(repo_name: &str, root: &str, hash: &str) -> Result<RepoInfo, Box
         "unknown".to_string()
     };
     // ok so the branch isnt getting printed so this code under is never getting executed
-    println!("{branch}");
+    println!(">> frm tree {branch}");
 
         let repo = Repository::open_bare(&repo_path);
     let oid = match git2::Oid::from_str(hash) {
