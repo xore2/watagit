@@ -18,7 +18,7 @@ pub struct RepoInfo {
     pub time: i64,
 }
 
-pub fn get_info(repo_name: &str, root: &str) -> Result<RepoInfo, Box<dyn std::error::Error>> {
+pub fn get_info(repo_name: &str, root: &str, hash: &str) -> Result<RepoInfo, Box<dyn std::error::Error>> {
 
     let repo_path = format!("{root}/{repo_name}.git");
     // no more git2 shit
@@ -64,9 +64,21 @@ pub fn get_info(repo_name: &str, root: &str) -> Result<RepoInfo, Box<dyn std::er
 }
 
 // fetches the tree and later gets serialized in web
-pub fn get_tree(repo_name: &str, root: &str) -> Result<Vec<FileEntry>, Box<dyn std::error::Error>> {
+pub fn get_tree(repo_name: &str, root: &str, hash: &str) -> Result<Vec<FileEntry>, Box<dyn std::error::Error>> {
     let repo = Repository::open_bare(format!("{root}/{repo_name}.git"))?;
-    let tree = repo.head()?.peel_to_tree()?;
+    let oid = git2::Oid::from_str(hash)?;
+    
+    
+    // direct commit dir frm oid
+    let commit = match repo.find_commit(oid) {
+        Ok(c) => c,
+        Err(_) => return Ok(Vec::new()), // If commit missing, return empty list
+    };
+
+    let tree = match commit.tree() {
+        Ok(t) => t,
+        Err(_) => return Ok(Vec::new()), // If no tree, return empty list
+    };
     let mut files = Vec::new();
 
     tree.walk(TreeWalkMode::PreOrder, |root, entry| {

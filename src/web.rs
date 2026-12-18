@@ -15,34 +15,48 @@ pub fn dump(root: &String) -> Result<(), Box<dyn std::error::Error>> {
     let mut names: Vec<String> = Vec::new();  // collect for index.json
 
     // I KNOW THERES NO DIR CREATION BUT ITS PLANNED , i am aizen after all
+    // its in the install.sh lol i want people to suffer who dont use tht install.sh hahah i am evil
 
     for entry in fs::read_dir(root)? {
         let e = entry?;
+
         let name = e.file_name().to_string_lossy().into_owned();
+        let repo_path = format!("{root}/{name}");
         if !name.ends_with(".git") { continue; }
         let repo_name = name.trim_end_matches(".git");
-let data = RepoJson {
-            info: get_info(repo_name, root)?,
-            tree: get_tree(repo_name, root)?,
-            commits: fetch_commits(repo_name, root)?,
+
+        let head_hash = match Command::new("git").args(["-C", &repo_path, "rev-parse", "HEAD"]).output() 
+        {
+            Ok(out) if out.status.success() => {
+                String::from_utf8_lossy(&out.stdout).trim().to_string()
+            },
+            _ => {
+                println!(" >> skippin {}", repo_name);
+                continue;
+            }
         };
+
+        // added head hash as an take val , but still tree isnt configured 
+        let info = get_info(repo_name, root, &head_hash)?;
+        let tree = get_tree(repo_name, root, &head_hash)?;
+        let commits = fetch_commits(repo_name, root)?;
+
+        let data = RepoJson { info, tree, commits };
         
         let json = serde_json::to_string_pretty(&data)?;
         let file_path = format!("{root}/json/{}.json", repo_name);
         fs::write(&file_path, json)?;
-        // inside the loop to ensure we only include repos that were successfully processed
+        
         names.push(repo_name.to_string());
 
         let dest = format!("{root}/repo/{}", repo_name);
-        let _ = fs::remove_dir_all(&dest);  // wipe old checkout so deleted files don't stick its ass
+        let _ = fs::remove_dir_all(&dest);  
         fs::create_dir_all(&dest)?;
-        
-        // tar -x -C /srv/git/repo/{repo_name}
 
         let mut archive = Command::new("git").args(["-C", &format!("{root}/{}.git", repo_name), "archive", "HEAD"]).stdout(Stdio::piped()).spawn()?;
 
         Command::new("tar").args(["-x", "-C", &dest]).stdin(archive.stdout.take().unwrap()).status()?;
-
+        
         archive.wait()?;
     }
     
