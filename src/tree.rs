@@ -22,46 +22,65 @@ pub fn get_info(repo_name: &str, root: &str, hash: &str) -> Result<RepoInfo, Box
 
     let repo_path = format!("{root}/{repo_name}.git");
     // no more git2 shit
-        let branch_output = Command::new("git").args(["-C", &repo_path, "rev-parse", "--abbrev-ref", "HEAD"]).output()?;
+    let branch_out = Command::new("git").args(["-C", &repo_path, "rev-parse", "--abbrev-ref", "HEAD"]).output()?;
+    let branch = if branch_out.status.success() {
+        String::from_utf8_lossy(&branch_out.stdout).trim().to_string()
+    } else {
+        "unknown".to_string()
+    };
 
-    if !branch_output.status.success() {
-    // as git said if rev-parse fails , the repo is very likely empty or autistic 
-    // so mock data eazy , its easier for me , so err handled 
-        return Ok(RepoInfo {
-            name: repo_name.to_string(),
-            head: "".to_string(),
-            branch: "empty".to_string(),
-            message: "No valid HEAD found".to_string(),
-            time: 0,
-        });
-    }
-
-    // fixing tht \n shit and things like tht i already have got many bugs for not handlin tht 
-    let branch_name = String::from_utf8_lossy(&branch_output.stdout).trim().to_string();
-    // unlike git2 what cli git can see through reality , so git cant be wrong :yay:
-    let hash_output = Command::new("git").args(["-C", &repo_path, "rev-parse", "HEAD"]).output()?;
-    if !hash_output.status.success() {
-        return Err("Cant resolv the head".into());
-    }
-
-    let head_hash = String::from_utf8_lossy(&hash_output.stdout).trim().to_string();
-
-    // openin the repo with git2 bec cli has already verified its sound and safe :3
-    let repo = Repository::open_bare(&repo_path)?;
-
-    let oid = git2::Oid::from_str(&head_hash)?;
-    
-    // searchin for commit object 
-    let commit = repo.find_commit(oid)?;
+        let repo = Repository::open_bare(&repo_path);
+        let oid = git2::Oid::from_str(hash)?;
+        let binding = repo?; //the beloved rustc said me to do it
+        let commit = binding.find_commit(oid)?; 
 
     Ok(RepoInfo {
         name: repo_name.to_string(),
-        head: head_hash,
-        branch: branch_name,
+        head: hash.to_string(),
+        branch,
         message: commit.summary()?.unwrap_or("").to_string(),
         time: commit.time().seconds(),
     })
 }
+
+//     if !branch_output.status.success() {
+//     // as git said if rev-parse fails , the repo is very likely empty or autistic 
+//     // so mock data eazy , its easier for me , so err handled 
+//         return Ok(RepoInfo {
+//             name: repo_name.to_string(),
+//             head: "".to_string(),
+//             branch: "empty".to_string(),
+//             message: "No valid HEAD found".to_string(),
+//             time: 0,
+//         });
+//     }
+
+//     // fixing tht \n shit and things like tht i already have got many bugs for not handlin tht 
+//     let branch_name = String::from_utf8_lossy(&branch_output.stdout).trim().to_string();
+//     // unlike git2 what cli git can see through reality , so git cant be wrong :yay:
+//     let hash_output = Command::new("git").args(["-C", &repo_path, "rev-parse", "HEAD"]).output()?;
+//     if !hash_output.status.success() {
+//         return Err("Cant resolv the head".into());
+//     }
+
+//     let head_hash = String::from_utf8_lossy(&hash_output.stdout).trim().to_string();
+
+//     // openin the repo with git2 bec cli has already verified its sound and safe :3
+//     let repo = Repository::open_bare(&repo_path)?;
+
+//     let oid = git2::Oid::from_str(&head_hash)?;
+    
+//     // searchin for commit object 
+//     let commit = repo.find_commit(oid)?;
+
+//     Ok(RepoInfo {
+//         name: repo_name.to_string(),
+//         head: head_hash,
+//         branch: branch_name,
+//         message: commit.summary()?.unwrap_or("").to_string(),
+//         time: commit.time().seconds(),
+//     })
+// }
 
 // fetches the tree and later gets serialized in web
 pub fn get_tree(repo_name: &str, root: &str, hash: &str) -> Result<Vec<FileEntry>, Box<dyn std::error::Error>> {
@@ -85,7 +104,7 @@ pub fn get_tree(repo_name: &str, root: &str, hash: &str) -> Result<Vec<FileEntry
         if let Ok(name) = entry.name() {
             let full_path = format!("{root}{name}");
             // Only processes the files and skips the dirs eazy
-            if entry.kind() == Some(git2::ObjectType::Blob) {
+            if entry.kind() != Some(git2::ObjectType::Blob) {
              return TreeWalkResult::Ok;
             }
             // skip the binaries bec its way too big and no one gonna read tht anyways
