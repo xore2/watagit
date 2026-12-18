@@ -12,7 +12,7 @@ mod diff;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = env::args().collect();
     let root = get_root("/etc/watagit.txt")?; 
-    // println!("{root}");
+    println!("{root}");
 
     // keepin the operator for now , later gonna swap with err print , and maybe the later will never come T~T
 
@@ -43,7 +43,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::process::exit(1);
     }
 
-    println!(">> y");
+    println!(">> dump is called ");
+    // NOOOOOOOOOOOOOOOOOOOOOOOOOOOOO IT WAS JS CARGO PLAYIN WITH ME , i js had to clean and it works :sob: kill me , i have got enough frm this life \s
     web::dump(&root)?; // added ? to handle the results (it was painful with the warning)
     // here web::dump() returns () , i myself was confused and will probably get in future :sob: thts why added ts
         return Ok(());

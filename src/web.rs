@@ -17,14 +17,21 @@ pub fn dump(root: &String) -> Result<(), Box<dyn std::error::Error>> {
     // I KNOW THERES NO DIR CREATION BUT ITS PLANNED , i am aizen after all
     // its in the install.sh lol i want people to suffer who dont use tht install.sh hahah i am evil
 
+    println!("fuck u ");
+    // wait dumps isnt gettin called wtf 
     for entry in fs::read_dir(root)? {
         let e = entry?;
 
         let name = e.file_name().to_string_lossy().into_owned();
-        let repo_path = format!("{root}/{name}");
+        // NOOOOOOOOOOOOOOOO FUCKKKKKKKKKKKKKKK i FORGOT TO ADD .git AHHHHHHHHHHHHHHHHHHHHHHHhh
+        let repo_path = format!("{root}/{name}.git");
+        // ah still not resolved let print the path here 
+        println!("{repo_path}");
+        // wtf evem teh repo path?
         if !name.ends_with(".git") { continue; }
         let repo_name = name.trim_end_matches(".git");
-
+        //wtf even this isnt gettin printed so wtf
+        println!("{repo_name}");
         let head_hash = match Command::new("git").args(["-C", &repo_path, "rev-parse", "HEAD"]).output() 
         {
             Ok(out) if out.status.success() => {
@@ -61,5 +68,6 @@ pub fn dump(root: &String) -> Result<(), Box<dyn std::error::Error>> {
     }
     
     fs::write(format!("{root}/index.json"), serde_json::to_string(&names)?)?; // bruh i didnt had the format and it made {root}/index.json on dryruns :sobb:
+    println!("all done");
     Ok(())
 }

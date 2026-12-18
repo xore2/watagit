@@ -22,15 +22,21 @@ pub fn get_info(repo_name: &str, root: &str, hash: &str) -> Result<RepoInfo, Box
 
     let repo_path = format!("{root}/{repo_name}.git");
     // no more git2 shit
-    let branch_out = Command::new("git").args(["-C", &repo_path, "rev-parse", "--abbrev-ref", "HEAD"]).output()?;
+    let branch_out = Command::new("git").args(["-C", &repo_path, "rev-parse", "HEAD"]).output()?;
     let branch = if branch_out.status.success() {
         String::from_utf8_lossy(&branch_out.stdout).trim().to_string()
     } else {
         "unknown".to_string()
     };
+    // ok so the branch isnt getting printed so this code under is never getting executed
+    println!("{branch}");
 
         let repo = Repository::open_bare(&repo_path);
-        let oid = git2::Oid::from_str(hash)?;
+    let oid = match git2::Oid::from_str(hash) {
+        Ok(x) => x,
+        Err(_) => return Err(format!("Invalid hash format for {}: {}", repo_name, hash).into()),
+    };
+    // ok so oid is fine , lemme put err msgs on next 
         let binding = repo?; //the beloved rustc said me to do it
         let commit = binding.find_commit(oid)?; 
 
@@ -142,4 +148,4 @@ fn is_bin(path: &str) -> bool {
         "sqlite" | "db" | "pack" | "idx"
         // it isnt a bug i dont take .exe. and ,dll as for my watagit :>
      )
-} 
+}
