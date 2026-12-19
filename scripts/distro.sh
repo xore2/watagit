@@ -17,26 +17,26 @@ elif [ "$distro" == "arch" ]; then
     pacman="pacman"
 elif [ "$distro" == "fedora"]; then 
     pacman="dnf"
-elif [ "distro" == "nobara" ]; then
+elif [ "$distro" == "nobara" ]; then
     pacman="dnf"
-elif [ "distro" == "pop" ]; then
+elif [ "$distro" == "pop" ]; then
     pacman="apt"
-elif [ "distro" == "debian" ]; then
+elif [ "$distro" == "debian" ]; then
     pacman="apt"
-elif [ "distro" == "artix" ]; then
+elif [ "$distro" == "artix" ]; then
     pacman="pacman"
     if [ $INIT == "runit" ]; then 
         package="git-runit openssh-runit"
-    elif [ $INIT == "oppenrc-init"]; then
+    elif [ $INIT == "oppenrc-init" ]; then
     package="git-openrc openssh-openrc"
     fi
-elif [ "distro" == "linuxmint" ]; then
+elif [ "$distro" == "linuxmint" ]; then
     pacman="apt"
-elif [ "distro" == "rocky" ]; then
+elif [ "$distro" == "rocky" ]; then
     pacman="dnf"
-elif [ "distro" == "alpine" ]; then
+elif [ "$distro" == "alpine" ]; then
     pacman="apk"
-elif [ "distro" == "artix" ]; then
+elif [ "$distro" == "artix" ]; then
     pacman="pacman"
 else 
     echo "> Not among the popular distros "
@@ -79,7 +79,7 @@ if [ $INIT == "Systemd" ]; then
 elif [ $INIT == "runit" ]; then 
         $install
         sudo ln -s /etc/runit/sv/sshd /run/runit/service/
-elif [ $INIT == "oppenrc-init"]
+elif [ $INIT == "oppenrc-init" ]; then 
         $install
         sudo rc-update add sshd default
         sudo rc-service sshd start
