@@ -1,6 +1,7 @@
 #!/bin/bash
 # this was handwritten by and single dev , no ai was used to write this script :3
 # people tends to assume script = ai , but check my commits u will know
+
 set -e 
 
 if [ -t 1 ]; then
@@ -37,15 +38,17 @@ echo "${C}> Checkin for git users ${N}"
 if ! id "$GIT_USER" &>/dev/null; then
     GIT_USER=$DEF_GIT_USER
     echo "${C} >> No git user found , creatin one for ya${N}${P} :3 ${N}"
+    # i had decided i wd not add any comments , but one of my frnd wasnt able to understand this portion so i will add comment 
+    # so i basically make errs not exit , take the err code , use if blocks , if err then else and if code 0 then pritn created git usr
     set +e
-    sudo useradd -d /var/lib/$GIT_USER -m -s /usr/sbin/nologin "$GIT_USER"
+    sudo useradd -d /var/lib/$GIT_USER -m -s /usr/bin/git-shell "$GIT_USER"
     status=$?
     set -e
     if ! [ $status -ne 0 ]; then
         echo "${G}> Created git user${N}${P} _< ${N}"
-    else
-        sudo usermod -d /var/lib/$GIT_USER -s /usr/sbin/nologin -c "git" "$GIT_USER"
-        echo "${Y}made the current $GIT_USER nologin${N}"
+    else    
+        sudo usermod -d /var/lib/$GIT_USER -s /usr/bin/git-shell -c "git" "$GIT_USER"
+        echo "${Y}made the current $GIT_USER git-shell${N}"
         sudo mkdir -p /var/lib/$GIT_USER
     fi
 
@@ -64,7 +67,7 @@ else
     exit 1
 fi
 
-curl -Lf "https://github.com/xore2/watagit/releases/download/v1.5/watagit" -o "$TMP_DIR"
+curl -Lf "https://github.com/xore2/watagit/releases/download/v1.5x/watagit" -o "$TMP_DIR"
 
 echo "${G}> package installed to $TMP_DIR${N}"
 
@@ -164,7 +167,6 @@ for r in ${ROOT}/*.git; do
     sudo -u $GIT_USER git -C "$r" config core.hooksPath ${ROOT}/hooks
 done
 
-echo "export $GIT_USER" | sudo tee /etc/environment &> /dev/null
 echo "> use \"watagit clone {repo_url}\" to add a repo frm a external source :3 "
 echo "> Reminder , use it on server "
 # sudo -u "$GIT_USER" "$TAR_INS_DIR/watagit"
