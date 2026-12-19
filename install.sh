@@ -156,7 +156,7 @@ AUTH_KEY="$AUTH_PWD"/authorized_keys
 sudo -u $GIT_USER touch $AUTH_KEY
 echo "gimme ur pub key here |"
 echo "                      v"
-read -p "Public ssh key      :" PUB_KEY
+read -sp "Public ssh key      :" PUB_KEY
 
 echo $PUB_KEY | sudo -u $GIT_USER tee $AUTH_KEY &> /dev/null
 sudo chmod -R 700 $AUTH_PWD
