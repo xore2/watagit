@@ -1,2 +1,71 @@
 # watagit
 
+Watagit is a small semi automatic self hosting git platform made with rust , shell and a bit of messy vite frontend , it helps you hosting ur repos locally or accesible  with a clouldflare tunnel :3
+
+# Why did i make it ?
+
+Well github didnt have much of any problems , but it is owned by microslop(a.k.a: microsoft or smth forgot the name ) and it doesnt sit right with me :skull: , so i thought i will js go ahead and make my own , bec it sounds cool .
+
+# Features 
+
+- No runtime dependencies (static json)
+- No daemons , uses gits post-receive 
+- auto detects arch, debian, fedora, alpine, artix (runit/openRC).
+- read only json file , no risk of permission leaks 
+
+--- 
+
+# Installation
+
+```bash
+curl -LO https://github.com/xore2/watagit/releases/download/v1.5x/install.sh
+chmod +x install.sh
+instal.sh
+```
+so this will ask for root passwd , and its required to run the script :3
+
+also u need to put a ssh public key when the prompt asks for like this  -> 
+
+![pub_key](assets/prmpt.png)
+
+ok so to make a ssh key you wil have to run the followin commands in your  main pc 
+
+```bash
+ssh-keygen -t ed25519 -C "your_email@gamil.com_or_smth"
+```
+
+if u already have an ssh key , u can use tht :3  
+
+```bash
+echo /home/$USER/.ssh/*pub 
+```
+and cp-paste the output to the ssh prompt and ure good to go 
+
+---
+
+# Workflow 
+
+So watagit has 3 parts ->
+
+- Rust bninary (handwritten)
+- install (handwritten)
+- web (optional , ai assisted )
+
+### so the rust binary has 2 functions ->
+
+1. path/to/watagit  [default is /opt/bin]
+
+   ^^^^^^^^^^^^^^^
+
+this one upgrades the json files containing the info abt the commits and the files 
+
+2. path/to/watagit clone <link.to.external.git>
+
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+this one clones the repo to the root dir (tht one u choose during install) with hooks installed and .git only 
+
+### the install now ->
+
+
+
