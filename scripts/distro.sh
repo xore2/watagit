@@ -28,7 +28,7 @@ elif [ "$distro" == "artix" ]; then
     package="git openssh openssh-openrc"
     else 
     echo "$distro with $INIT isnt a environment i support , so can u plz download ssh and git :3 "
-        exit 1
+        return 1
     fi
 elif [ "$distro" == "alpine" ]; then
     pacman="apk"
@@ -36,7 +36,7 @@ elif [ "$distro" == "artix" ]; then
     pacman="pacman"
 else 
     echo "> $distro with $INIT isnt a environment i support , so can u plz download ssh and git :3 "
-    exit 1
+    return 1
 fi
 
 if [ "$pacman" == "apt" ]; then
@@ -65,7 +65,7 @@ set -e
 
 s=$?
 if [ "$s" == "0" ]; then 
-    exit 0
+    echo ":3"
 else 
     x=1
     get_dis
@@ -76,8 +76,9 @@ fi
 if [[ $INIT == "systemd" && $x == 1 ]]; then # systemd is in small 
         sudo systemctl enable sshd || sudo systemctl enable ssh # need proper div for all distros
 elif [[ $INIT == "runit" && $x == 1 ]]; then 
-        sudo ln -s /etc/runit/sv/sshd /run/runit/service/
-elif [[ $INIT == "oppenrc-init" && $x == 1 ]]; then 
+        sudo ln -sf /etc/sv/sshd /etc/runit/runsvdir/default/sshd
+        sudo sv start sshd
+elif [[ $INIT == "openrc-init" && $x == 1 ]]; then 
         sudo rc-update add sshd default
         sudo rc-service sshd start
 fi
@@ -88,10 +89,10 @@ command -v sshd &> /dev/null && command -v git &> /dev/null
 
 set -e 
 
-s=$?
-if [ "$s" == "0" ]; then 
-    exit 0
+c=$?
+if [ "$c" == "0" ]; then 
+    echo "donnee"
 else 
     echo "Cant install required files :<"
-    exit 1
+    return 1
 fi
