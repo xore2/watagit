@@ -1,6 +1,6 @@
 #!/bin/bash
+# well i will save it for reusing later
 
-# well dont use it stand alone 
 set -e
 
 INIT=$(ps -p 1 -o comm=)
@@ -93,6 +93,6 @@ c=$?
 
 if [ "$c" == "0" ]; then 
     echo "donnee"
-else
+elif 
     echo "Cant install required files :<"
 fi

@@ -55,7 +55,7 @@ pre_ops() {
     elif [ "$distro" == "artix" ]; then
         pacman="pacman"
     else 
-        echo "> $distro with $INIT isnt a environment i support , so can u plz download ssh and git :3 "
+        echo "${R }> $distro with $INIT isnt a environment i support ,${N}${C} so can u plz download ssh and git${N}${P} :3${N} "
         return 1
     fi
 
@@ -71,7 +71,7 @@ pre_ops() {
         package="git openssh"
         install="sudo $pacman add $package"
     else 
-        echo ">> fatal err encountered T~T"
+        echo "${R}>> fatal err encountered T~T${N}"
     fi
 
     }
@@ -85,7 +85,7 @@ pre_ops() {
 
     s=$?
     if [ "$s" == "0" ]; then 
-        echo ":3"
+        echo ""
     else 
         x=1
         get_dis
@@ -112,9 +112,9 @@ pre_ops() {
     c=$?
 
     if [ "$c" == "0" ]; then 
-        echo "donnee"
+        echo ""
     else
-        echo "Cant install required files :<"
+        echo "${R}Cant install required files :<${N}"
     fi
 }
 
@@ -238,22 +238,22 @@ EOF
 echo ">> ${R}Warning!!! , it will change systemwide git settings ${N} "
 sudo git config --system init.templateDir "$ROOT/templates"
 
-echo "Installin config on $CONFIG_PATH _<"
+echo "${C}Installin config on $CONFIG_PATH${N} ${P}_<${N}"
 
 sudo touch $CONFIG_PATH
 echo $ROOT | sudo tee $CONFIG_PATH >& /dev/null
 sudo chown -h $GIT_USER $CONFIG_PATH
 sudo chmod 644 $CONFIG_PATH
 
-echo "Ok so now we will do ssh :3"
+echo "${C}Ok so now we will do ssh${N} ${P}:3${N}"
 
 AUTH_PWD=$GIT_HOME/.ssh
 sudo mkdir -p $AUTH_PWD
 sudo chown -hR $GIT_USER $GIT_HOME
 AUTH_KEY="$AUTH_PWD"/authorized_keys
 sudo -u $GIT_USER touch $AUTH_KEY
-echo "gimme ur pub key here |"
-echo "                      v"
+echo "${R}gimme ur pub key here${N}${P} |${N}"
+echo "                      ${P}v${N}"
 read -sp "Public ssh key      :" PUB_KEY
 
 echo $PUB_KEY | sudo -u $GIT_USER tee $AUTH_KEY &> /dev/null
@@ -265,8 +265,9 @@ for r in ${ROOT}/*.git; do
     sudo -u $GIT_USER git -C "$r" config core.hooksPath ${ROOT}/hooks
 done
 
-echo "> use \"watagit clone {repo_url}\" to add a repo frm a external source :3 "
-echo "> Reminder , use it on server "
+echo ">${Y} use ${N}${C}\"watagit clone {repo_url}\"${N}${Y} to add a repo frm a external source${N}${P} :3${N} "
+
+echo ">${O} Reminder:${N}${C} use it on server ${N}"
 # sudo -u "$GIT_USER" "$TAR_INS_DIR/watagit"
 
 echo ">${G} Donnneeee youre good to go${N}${P}:3 ${N}"
