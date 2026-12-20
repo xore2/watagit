@@ -13,36 +13,30 @@ E=$(sudo cat /etc/os-release | grep ^ID )
 distro=$(echo ${E#ID=})
 echo $distro
 
-if [ "$distro" == "ubuntu" ]; then
+if [[ "$distro" == "ubuntu" || "$distro" == "pop" || "$distro" == "debian" || "$distro" == "linuxmint"  ]]; then
     pacman="apt"
 elif [ "$distro" == "arch" ]; then 
     pacman="pacman"
     package="git openssh"
-elif [ "$distro" == "fedora" ]; then 
+elif [[ "$distro" == "fedora" || "$distro" == "rocky" ]]; then 
     pacman="dnf"
-elif [ "$distro" == "nobara" ]; then
-    pacman="dnf"
-elif [ "$distro" == "pop" ]; then
-    pacman="apt"
-elif [ "$distro" == "debian" ]; then
-    pacman="apt"
 elif [ "$distro" == "artix" ]; then
     pacman="pacman"
     if [ $INIT == "runit" ]; then 
         package="git openssh openssh-runit"
     elif [ $INIT == "openrc-init" ]; then
     package="git openssh openssh-openrc"
+    else 
+    echo "$distro with $INIT isnt a environment i support , so can u plz download ssh and git :3 "
+        exit 1
     fi
-elif [ "$distro" == "linuxmint" ]; then
-    pacman="apt"
-elif [ "$distro" == "rocky" ]; then
-    pacman="dnf"
 elif [ "$distro" == "alpine" ]; then
     pacman="apk"
 elif [ "$distro" == "artix" ]; then
     pacman="pacman"
 else 
-    echo "> Not among the popular distros , i i will add err handlin for it later "
+    echo "> $distro with $INIT isnt a environment i support , so can u plz download ssh and git :3 "
+    exit 1
 fi
 
 if [ "$pacman" == "apt" ]; then
@@ -63,7 +57,6 @@ fi
 }
 
 
-
 set +e 
 
 command -v sshd &> /dev/null && command -v git &> /dev/null
@@ -72,7 +65,7 @@ set -e
 
 s=$?
 if [ "$s" == "0" ]; then 
-    echo "sucess :3"
+    exit 0
 else 
     x=1
     get_dis
@@ -87,4 +80,18 @@ elif [[ $INIT == "runit" && $x == 1 ]]; then
 elif [[ $INIT == "oppenrc-init" && $x == 1 ]]; then 
         sudo rc-update add sshd default
         sudo rc-service sshd start
+fi
+
+set +e 
+
+command -v sshd &> /dev/null && command -v git &> /dev/null
+
+set -e 
+
+s=$?
+if [ "$s" == "0" ]; then 
+    exit 0
+else 
+    echo "Cant install required files :<"
+    exit 1
 fi
