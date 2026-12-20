@@ -57,11 +57,11 @@ fi
 }
 
 
-set +e 
+# set +e 
 
 command -v sshd &> /dev/null && command -v git &> /dev/null
 
-set -e 
+# set -e 
 
 s=$?
 if [ "$s" == "0" ]; then 
@@ -90,9 +90,9 @@ command -v sshd &> /dev/null && command -v git &> /dev/null
 set -e 
 
 c=$?
+
 if [ "$c" == "0" ]; then 
     echo "donnee"
-else 
+else
     echo "Cant install required files :<"
-    return 1
 fi
