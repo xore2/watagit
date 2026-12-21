@@ -203,6 +203,7 @@ fi
 
 echo "${G}Okkk so ROOT is $ROOT :>${N}"
 
+sudo mkdir -p $ROOT
 sudo chown -R $GIT_USER:$GIT_USER ${ROOT}
 
 SCRIPT="
@@ -240,7 +241,7 @@ sudo git config --system init.templateDir "$ROOT/templates"
 
 echo "${C}Installin config on $CONFIG_PATH${N} ${P}_<${N}"
 
-sudo touch $CONFIG_PATH
+sudo touch $CONFIG_PATHinit.templateDir
 echo $ROOT | sudo tee $CONFIG_PATH >& /dev/null
 sudo chown -h $GIT_USER $CONFIG_PATH
 sudo chmod 644 $CONFIG_PATH

@@ -20,7 +20,7 @@ Well github didnt have much of any problems , but it is owned by microslop(a.k.a
 ```bash
 curl -LO https://github.com/xore2/watagit/releases/download/v1.5x/install.sh
 chmod +x install.sh
-instal.sh
+./instal.sh
 ```
 so this will ask for root passwd , and its required to run the script :3
 
@@ -43,6 +43,14 @@ echo /home/$USER/.ssh/*pub
 and cp-paste the output to the ssh prompt and ure good to go 
 
 ---
+
+# What it does ?
+
+Basically it turns ur repos in json , no api no db literally nothin 
+
+When someone pushes code , it fires the git hooks , and the server runs `watagit` which reads the git db and serializes into json , and a frontend for eyes :3 .
+
+
 
 # Workflow 
 
@@ -107,3 +115,9 @@ flowchart TD
     K --> L[Done]
 
 ```
+
+### Web 
+
+shows the repname/reponame.json and index.json frm $ROOT dir
+
+![web](assets/allworks.png)
