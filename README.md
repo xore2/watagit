@@ -37,7 +37,8 @@ ssh-keygen -t ed25519 -C "your_email@gamil.com_or_smth"
 if u already have an ssh key , u can use tht :3  
 
 ```bash
-echo /home/$USER/.ssh/*pub 
+echo /home/$USER/.ssh/*pub  
+# works only if u have one public key 
 ```
 and cp-paste the output to the ssh prompt and ure good to go 
 
@@ -57,15 +58,36 @@ So watagit has 3 parts ->
 
    ^^^^^^^^^^^^^^^
 
-this one upgrades the json files containing the info abt the commits and the files 
+>this one upgrades the json files containing the info abt the commits and the files 
 
 2. path/to/watagit clone <link.to.external.git>
 
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-this one clones the repo to the root dir (tht one u choose during install) with hooks installed and .git only 
+>this one clones the repo to the root dir (tht one u choose during install) with hooks installed and .git only 
 
-### the install now ->
+### the install.sh one ->
+
+well it's a bash script tht automates the whole process of installation , hook injection , dir creation , git user creation etc , heres a bash -x output to explain the workflow ->
+
+[logs](logs.txt)
+
+so at first the install.sh checks for if git and ssh is installed or not -> 
+
+```mermaid
+flowchart TD
+    A["are git and ssh already installed?<br/>(checked via `command -v`) "]
+    
+    A -- Yes --> B["skips distro & init system "]
+    B --> E["starts the installation"]
+    
+    A -- No --> C["detect init system via `PID 1`"]
+    C --> D["distro via `/etc/os-release`"]
+    D --> E
+```
 
 
+#### Installation workflow 
+
+```md
 

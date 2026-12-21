@@ -1,0 +1,142 @@
++ set -e
++ '[' -t 1 ']'
++ R=$'\E[31m'
++ N=$'\E[0m'
++ Y=$'\E[33m'
++ G=$'\E[32m'
++ O=$'\E[38;5;208m'
++ P=$'\E[38;5;205m'
++ C=$'\E[36m'
++ pre_ops
+++ ps -p 1 -o comm=
++ INIT=systemd
++ x=0
++ package='git openssh'
++ command -v sshd
++ command -v git
++ s=0
++ '[' 0 == 0 ']'
++ echo ''
+
++ [[ systemd == systemd ]]
++ [[ 0 == 1 ]]
++ [[ systemd == runit ]]
++ [[ systemd == openrc\-init ]]
++ set +e
++ command -v sshd
++ command -v git
++ set -e
++ c=0
++ '[' 0 == 0 ']'
++ echo ''
+
++ ROOT=/srv/git
++ TAR_INS_DIR=/opt/bin
++ TMP_DIR=/tmp/watagit
++ SCRIPT_PATH=/srv/git/hooks/post-receive
++ CONF=Y
++ CONFIG_PATH=/etc/watagit.txt
++ SSH_DIR=/home//.ssh
++ DEF_GIT_USER=gitusr
++ echo $'\E[36m>>>> Starin installation\E[0m\E[38;5;205m :3 \E[0m'
+>>>> Starin installation :3 
++ echo $'\E[36m> Checkin for git users \E[0m'
+> Checkin for git users 
++ id ''
++ GIT_USER=gitusr
++ echo $'\E[36m >> No git user found , creatin one for ya\E[0m\E[38;5;205m :3 \E[0m'
+ >> No git user found , creatin one for ya :3 
++ set +e
++ sudo useradd -d /var/lib/gitusr -m -s /usr/bin/git-shell gitusr
+useradd: user 'gitusr' already exists
++ status=9
++ set -e
++ '[' 9 -ne 0 ']'
++ sudo usermod -d /var/lib/gitusr -s /usr/bin/git-shell -c git gitusr
++ echo $'\E[33mmade the current gitusr git-shell\E[0m'
+made the current gitusr git-shell
++ sudo mkdir -p /var/lib/gitusr
+++ sudo getent passwd gitusr
+++ cut -d: -f6
++ GIT_HOME=/var/lib/gitusr
++ SSH_DIR=/var/lib/gitusr/.ssh
++ '[' -d /var/lib/gitusr ']'
++ echo $'\E[36m> found home at /var/lib/gitusr\E[0m'
+> found home at /var/lib/gitusr
++ curl -Lf https://github.com/xore2/watagit/releases/download/v1.5x/watagit -o /tmp/watagit
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0
+100 18.98M 100 18.98M   0      0  2.61M      0   00:07   00:07          3.12M
++ echo $'\E[32m> package installed to /tmp/watagit\E[0m'
+> package installed to /tmp/watagit
++ read -p $'>\E[38;5;208m Shld i install it to /opt/bin ?\E[0m\E[33m [Y/N] \E[0m:' CONFIRM
+> Shld i install it to /opt/bin ? [Y/N] :Y
++ [[ Y =~ ^[Nn]$ ]]
++ '[' -d /opt/bin ']'
++ echo $'\E[32mfound /opt/bin\E[0m'
+found /opt/bin
++ sudo mv /tmp/watagit /opt/bin/watagit
++ [[ Y =~ ^[Yy]$ ]]
++ sudo mkdir -p /opt/bin
++ echo $'\E[36mROOT is the path where everythin will be stored\E[0m'
+ROOT is the path where everythin will be stored
++ read -p $'\E[38;5;208mSo can i put ROOT on /srv/git ?\E[0m\E[36m [Y/N]\E[0m' RX
+So can i put ROOT on /srv/git ? [Y/N]Y
++ [[ Y =~ ^[Yy]$ ]]
++ echo ''
+
++ echo $'\E[32mOkkk so ROOT is /srv/git :>\E[0m'
+Okkk so ROOT is /srv/git :>
++ sudo chown -R gitusr:gitusr /srv/git
++ SCRIPT=$'\n#!/bin/sh\nTAR_INS_DIR=/opt/bin\nROOT=/srv/git\n(\n  exec 9>/srv/git/.watagit.lock\n  flock -n 9 || exit 0\n  /opt/bin/watagit >>/srv/git/watagit.log 2>&1\n) &\nexit 0\n'
++ sudo chmod +x /opt/bin/watagit
++ sudo mkdir -p /srv/git/json
++ sudo mkdir -p /srv/git/templates
++ echo $'>\E[36m Installin hooks \E[0m\E[38;5;205m _< \E[0m'
+> Installin hooks  _< 
++ sudo install -d -o gitusr -g gitusr /srv/git /srv/git/json /srv/git/repo
++ sudo install -d /srv/git/hooks
++ echo $'\E[36mInstallin hooks to /srv/git/hooks/post-receive\E[0m\E[38;5;205m _<\E[0m'
+Installin hooks to /srv/git/hooks/post-receive _<
++ printf '%s\n' $'\n#!/bin/sh\nTAR_INS_DIR=/opt/bin\nROOT=/srv/git\n(\n  exec 9>/srv/git/.watagit.lock\n  flock -n 9 || exit 0\n  /opt/bin/watagit >>/srv/git/watagit.log 2>&1\n) &\nexit 0\n'
++ sudo tee /srv/git/hooks/post-receive
++ sudo chmod 0755 /srv/git/hooks/post-receive
++ sudo chown gitusr:gitusr /srv/git/hooks/post-receive
++ sudo install -o gitusr -g gitusr -m 0644 /dev/null /srv/git/.watagit.lock
++ sudo tee /srv/git/templates/config
++ echo $'>> \E[31mWarning!!! , it will change systemwide git settings \E[0m '
+>> Warning!!! , it will change systemwide git settings  
++ sudo git config --system init.templateDir /srv/git/templates
++ echo $'\E[36mInstallin config on /etc/watagit.txt\E[0m \E[38;5;205m_<\E[0m'
+Installin config on /etc/watagit.txt _<
++ sudo touch /etc/watagit.txt
++ echo /srv/git
++ sudo tee /etc/watagit.txt
++ sudo chown -h gitusr /etc/watagit.txt
++ sudo chmod 644 /etc/watagit.txt
++ echo $'\E[36mOk so now we will do ssh\E[0m \E[38;5;205m:3\E[0m'
+Ok so now we will do ssh :3
++ AUTH_PWD=/var/lib/gitusr/.ssh
++ sudo mkdir -p /var/lib/gitusr/.ssh
++ sudo chown -hR gitusr /var/lib/gitusr
++ AUTH_KEY=/var/lib/gitusr/.ssh/authorized_keys
++ sudo -u gitusr touch /var/lib/gitusr/.ssh/authorized_keys
++ echo $'\E[31mgimme ur pub key here\E[0m\E[38;5;205m |\E[0m'
+gimme ur pub key here |
++ echo $'                      \E[38;5;205mv\E[0m'
+                      v
++ read -sp 'Public ssh key      :' PUB_KEY
+Public ssh key      :+ echo "IT WD BE UR SSH KEY"
++ sudo -u gitusr tee /var/lib/gitusr/.ssh/authorized_keys
++ sudo chmod -R 700 /var/lib/gitusr/.ssh
++ for r in ${ROOT}/*.git
++ '[' -d /srv/git/watagit.git ']'
++ '[' -f /srv/git/watagit.git/HEAD ']'
++ sudo -u gitusr git -C /srv/git/watagit.git config core.hooksPath /srv/git/hooks
++ echo $'>\E[33m use \E[0m\E[36m"watagit clone {repo_url}"\E[0m\E[33m to add a repo frm a external source\E[0m\E[38;5;205m :3\E[0m '
+> use "watagit clone {repo_url}" to add a repo frm a external source :3 
++ echo $'>\E[38;5;208m Reminder:\E[0m\E[36m use it on server \E[0m'
+> Reminder: use it on server 
++ echo $'>\E[32m Donnneeee youre good to go\E[0m\E[38;5;205m:3 \E[0m'
+> Donnneeee youre good to go:3 
