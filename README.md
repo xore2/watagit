@@ -37,7 +37,7 @@ ssh-keygen -t ed25519 -C "your_email@gamil.com_or_smth"
 if u already have an ssh key , u can use tht :3  
 
 ```bash
-echo /home/$USER/.ssh/*pub  
+cat /home/$USER/.ssh/*pub  
 # works only if u have one public key 
 ```
 and cp-paste the output to the ssh prompt and ure good to go 
@@ -50,7 +50,29 @@ Basically it turns ur repos in json , no api no db literally nothin
 
 When someone pushes code , it fires the git hooks , and the server runs `watagit` which reads the git db and serializes into json , and a frontend for eyes :3 .
 
+---
 
+### Post installation usage
+
+Once installed, add repos using the binary:
+
+```bash
+# ssh to server with a diff user to run these
+sudo -u gitusr /opt/bin/watagit clone https://github.com/user/repo.git
+
+# create a new empty repo
+sudo -u gitusr /opt/bin/watagit new my-project
+
+# force update JSONs 
+sudo -u gitusr /opt/bin/watagit
+```
+
+and frm ur machine(not the server)
+
+```
+git clone gitusr@<ip or localhost>:/path/to/reponame.git 
+```
+and then normal git ops :3 
 
 # Workflow 
 
@@ -66,13 +88,13 @@ So watagit has 3 parts ->
 
    ^^^^^^^^^^^^^^^
 
->this one upgrades the json files containing the info abt the commits and the files 
+> this one upgrades the json files containing the info abt the commits and the files 
 
 2. path/to/watagit clone <link.to.external.git>
 
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
->this one clones the repo to the root dir (tht one u choose during install) with hooks installed and .git only 
+> this one clones the repo to the root dir (tht one u choose during install) with hooks installed and .git only 
 
 ### the install.sh one ->
 
