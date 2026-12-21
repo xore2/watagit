@@ -85,6 +85,7 @@ flowchart TD
     C --> D["distro via `/etc/os-release`"]
     D --> E
 ```
+---
 
 
 #### Installation workflow 
@@ -100,7 +101,9 @@ flowchart TD
     C --> D
 
     D --> E["installs the watagit binary to $PATH(chosen by usr)"] --> F["User choses $ROOT "]
-    F --> G[puts the hook script and makes required dirs in $ROOT] --> H["change owener of $ROOT and binary to $GITUSER and set up right permissions"] 
+    F --> G[puts the hook script and makes required dirs in $ROOT] --> H["change owener of $ROOT and binary to $GITUSER and set up right permissions"] --> I["install hooks to $SCRIPT_PATH and adds tht to init.templateDir "] 
 
+    I --> J["Asks for pub ssh "] --> K["Put the ssh into /home/of/$GITUSER/.ssh/authorized_keys"]
+    K --> L[Done]
 
 ```
