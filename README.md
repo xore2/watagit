@@ -89,5 +89,18 @@ flowchart TD
 
 #### Installation workflow 
 
-```md
+```mermaid
+flowchart TD
+    A["$GITUSER already exist?"]
+    
+    A -- Yes --> B["switch its shell to /usr/bin/git-shell<br/> with usermod"]
+    A -- No --> C["create the user with<br/>/usr/bin/git-shell with useradd"]
+    
+    B --> D["set up the user's home directory"]
+    C --> D
 
+    D --> E["installs the watagit binary to $PATH(chosen by usr)"] --> F["User choses $ROOT "]
+    F --> G[puts the hook script and makes required dirs in $ROOT] --> H["change owener of $ROOT and binary to $GITUSER and set up right permissions"] 
+
+
+```
