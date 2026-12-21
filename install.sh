@@ -29,7 +29,7 @@ pre_ops() {
 
     get_dis() {
 
-    E=$(sudo cat /etc/os-release | grep ^ID )
+    E=$(sudo cat /etc/os-release | grep ^ID= )
     distro=$(echo ${E#ID=})
     echo $distro
 
@@ -55,7 +55,7 @@ pre_ops() {
     elif [ "$distro" == "artix" ]; then
         pacman="pacman"
     else 
-        echo "${R }> $distro with $INIT isnt a environment i support ,${N}${C} so can u plz download ssh and git${N}${P} :3${N} "
+        echo "${R}> $distro with $INIT isnt a environment i support ,${N}${C} so can u plz download ssh and git${N}${P} :3${N} "
         return 1
     fi
 
@@ -77,14 +77,19 @@ pre_ops() {
     }
 
 
-# set +e 
+set +e 
 
-    command -v sshd &> /dev/null && command -v git &> /dev/null
-
-# set -e 
+    command -v sshd &> /dev/null 
 
     s=$?
-    if [ "$s" == "0" ]; then 
+    
+    command -v git &> /dev/null
+    
+
+    S=$?
+
+set -e
+    if [[ "$s" == "0" && $S == "0" ]]; then 
         echo ""
     else 
         x=1
@@ -92,6 +97,7 @@ pre_ops() {
         $install 
 
     fi
+
 
     if [[ $INIT == "systemd" && $x == 1 ]]; then # systemd is in small 
             sudo systemctl enable sshd || sudo systemctl enable ssh # need proper div for all distros
@@ -105,13 +111,17 @@ pre_ops() {
 
     set +e 
 
-    command -v sshd &> /dev/null && command -v git &> /dev/null
+    command -v sshd &> /dev/null 
 
-    set -e 
+    C=$?
+    
+    command -v git &> /dev/null
+    
 
     c=$?
 
-    if [ "$c" == "0" ]; then 
+    set -e 
+    if [[ "$c" == "0" && "$C" == "0" ]]; then 
         echo ""
     else
         echo "${R}Cant install required files :<${N}"
