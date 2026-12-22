@@ -4,6 +4,8 @@ import { FolderGit2 } from 'lucide-react';
 
 export default function RepoList() {
   const [repos, setRepos] = useState<string[]>([]);
+  const [loading, setLoading] = useState<boolean>(true); // Initialize as true since we fetch immediately
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch('/api/index.json') 
