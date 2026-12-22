@@ -4,11 +4,10 @@ import { FolderGit2 } from 'lucide-react';
 
 export default function RepoList() {
   const [repos, setRepos] = useState<string[]>([]);
-  // 1. Define state
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() {
+  useEffect(() => {
     fetch('/api/index.json') 
       .then(res => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -30,12 +29,9 @@ export default function RepoList() {
       <h1 className="text-xl font-bold border-b pb-4 mb-4">Repositories</h1>
       
       {loading && <p className="text-gray-500 italic">Loading repositories...</p>}
+      
       {error && <p className="text-red-500">{error}</p>}
       
-      {!loading && !error && repos.length === 0 && (
-        <p className="text-gray-500">No repositories found.</p>
-      )}
-
       {!loading && !error && repos.length > 0 && (
         <ul className="divide-y">
           {repos.map(name => (
@@ -50,6 +46,10 @@ export default function RepoList() {
             </li>
           ))}
         </ul>
+      )}
+      
+      {!loading && !error && repos.length === 0 && (
+        <p className="text-gray-500">No repositories found.</p>
       )}
     </div>
   );
