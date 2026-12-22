@@ -1,0 +1,13 @@
+[Unit]
+Description=NPM Dev Server
+After=network.target
+
+[Service]
+User=xore
+WorkingDirectory=/home/xore/watagit/watagit-web
+ExecStart=/usr/bin/npm run dev
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

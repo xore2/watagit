@@ -1,0 +1,13 @@
+[Unit]
+Description=http-server
+After=network.target
+
+[Service]
+User=gitusr
+WorkingDirectory=/srv/git
+ExecStart=/usr/bin/python -m http.server 8000
+Restart=always
+RestartSec=4
+
+[Install]
+WantedBy=multi-user.target
