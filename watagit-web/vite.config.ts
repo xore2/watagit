@@ -5,9 +5,14 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
+    allowedHosts: ['staleness-emphasis-surviving.ngrok-free.dev'], 
+    
+    host: true, 
+    port: 5173,
+    
     proxy: {
       '/api': {
-        target: 'https://substitute-radar-pee-diagram.trycloudflare.com', 
+        target: 'http://localhost:8000', 
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ''), 
       }
