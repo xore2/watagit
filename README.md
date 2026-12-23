@@ -18,7 +18,7 @@ Well github didnt have much of any problems , but it is owned by microslop(a.k.a
 # Installation
 
 ```bash
-curl -LO https://github.com/xore2/watagit/releases/download/v1.5x/install.sh
+curl -LO https://github.com/xore2/watagit/releases/download/1.7x/watagit 
 chmod +x install.sh
 ./install.sh
 ```

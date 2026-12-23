@@ -175,7 +175,7 @@ else
     exit 1
 fi
 
-curl -Lf "https://github.com/xore2/watagit/releases/download/v1.7x/watagit" -o "$TMP_DIR"
+curl -Lf "https://github.com/xore2/watagit/releases/download/1.7x/install.sh" -o "$TMP_DIR"
 
 echo "${G}> package installed to $TMP_DIR${N}"
 
@@ -278,7 +278,7 @@ done
 
 echo ">${Y} use ${N}${C}\"watagit clone {repo_url}\"${N}${Y} to add a repo frm a external source${N}${P} :3${N} "
 
-echo ">${O} Reminder:${N}${C} use it on server ${N}"
+echo ">${O} Reminder: ${N} ${C} use it on server ${N}"
 # sudo -u "$GIT_USER" "$TAR_INS_DIR/watagit"
 
 echo ">${G} Donnneeee youre good to go${N}${P}:3 ${N}"
