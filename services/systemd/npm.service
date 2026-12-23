@@ -4,9 +4,9 @@ After=network.target
 
 [Service]
 User=xore
-WorkingDirectory=/home/xore/watagit/watagit-web
-ExecStart=/usr/bin/npm run dev
-Restart=always
+WorkingDirectory=/xore/watagit/watagit-web
+ExecStart=/root/.nvm/versions/node/v21.7.3/bin/npm
+Restart=alwayshome
 RestartSec=5
 
 [Install]
