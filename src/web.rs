@@ -23,16 +23,9 @@ pub fn dump(root: &String) -> Result<(), Box<dyn std::error::Error>> {
         let e = entry?;
 
         let name = e.file_name().to_string_lossy().into_owned();
-        // NOOOOOOOOOOOOOOOO FUCKKKKKKKKKKKKKKK i FORGOT TO ADD .git AHHHHHHHHHHHHHHHHHHHHHHHhh
-        //the .git wasnt supposed to get added :sobson:
         let repo_path = format!("{root}/{name}");
-        // ah still not resolved let print the path here 
-        println!(">> frm web {repo_path}");
-        // wtf evem teh repo path?
         if !name.ends_with(".git") { continue; }
         let repo_name = name.trim_end_matches(".git");
-        //wtf even this isnt gettin printed so wtf
-        println!("{repo_name}");
         let head_hash = match Command::new("git").args(["-C", &repo_path, "rev-parse", "HEAD"]).output() 
         {
             Ok(out) if out.status.success() => {
