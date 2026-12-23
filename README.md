@@ -18,9 +18,12 @@ Well github didnt have much of any problems , but it is owned by microslop(a.k.a
 # Installation
 
 ```bash
-curl -LO https://github.com/xore2/watagit/releases/download/1.7x/watagit 
+curl -LO https://github.com/xore2/watagit/releases/download/1.7x/
+
 chmod +x install.sh
+
 ./install.sh
+
 ```
 so this will ask for root passwd , and its required to run the script :3
 
@@ -37,7 +40,7 @@ ssh-keygen -t ed25519 -C "your_email@gamil.com_or_smth"
 if u already have an ssh key , u can use tht :3  
 
 ```bash
-cat /home/$USER/.ssh/*pub  
+cat /home/$USER/.ssh/ed25519*pub  
 # works only if u have one public key 
 ```
 and cp-paste the output to the ssh prompt and ure good to go 
