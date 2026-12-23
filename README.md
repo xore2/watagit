@@ -20,7 +20,7 @@ Well github didnt have much of any problems , but it is owned by microslop(a.k.a
 ```bash
 curl -LO https://github.com/xore2/watagit/releases/download/v1.5x/install.sh
 chmod +x install.sh
-./instal.sh
+./install.sh
 ```
 so this will ask for root passwd , and its required to run the script :3
 
@@ -69,7 +69,7 @@ sudo -u gitusr /opt/bin/watagit
 
 and frm ur machine(not the server)
 
-```
+```bash
 git clone gitusr@<ip or localhost>:/path/to/reponame.git 
 ```
 and then normal git ops :3 
@@ -143,3 +143,9 @@ flowchart TD
 shows the repname/reponame.json and index.json frm $ROOT dir
 
 ![web](assets/allworks.png)
+
+**i have made a live web version of it =>**
+
+[LINK]{https://staleness-emphasis-surviving.ngrok-free.dev/}
+
+it runs on hackclub's nest , a cloud hosting platform(bec my home server is more unstable than Unbinilium) 

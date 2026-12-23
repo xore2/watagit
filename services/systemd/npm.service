@@ -3,9 +3,9 @@ Description=NPM Dev Server
 After=network.target
 
 [Service]
-User=xore
-WorkingDirectory=/xore/watagit/watagit-web
-ExecStart=/root/.nvm/versions/node/v21.7.3/bin/npm
+User=root
+WorkingDirectory=/path/to/watagit-web
+ExecStart=/path/to/npm run dev
 Restart=alwayshome
 RestartSec=5
 

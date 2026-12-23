@@ -4,8 +4,8 @@ After=network.target
 
 [Service]
 User=gitusr
-WorkingDirectory=/srv/git
-ExecStart=/usr/bin/python -m http.server 8000
+WorkingDirectory=$ROOT
+ExecStart=/path/to/python -m http.server 8000
 Restart=always
 RestartSec=4
 

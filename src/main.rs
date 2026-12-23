@@ -2,7 +2,8 @@
 use std::env;
 use std::process::Command;
 use std::fs;
-use std::io::Error;
+// feat: added `std::time::Instant` for benchmarkin
+use std::time::Instant;
 // dropped git2 + tiny_http imports , unused here now
 mod web;
 mod tree;
@@ -10,9 +11,9 @@ mod diff;
 
 // ok so i have decided no more extra shits , i will do everything in one binary :3
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let start_time = Instant::now();
     let args: Vec<String> = env::args().collect();
     let root = get_root("/etc/watagit.txt")?; 
-    println!("{root}");
 
     // keepin the operator for now , later gonna swap with err print , and maybe the later will never come T~T
 
@@ -25,7 +26,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let repo_name = url.split('/').last().unwrap_or("unknown").trim_end_matches(".git");
         
         let repo_pwd = format!("{}/{}.git", root, repo_name);
-// echo ">> Cloning repo frm " wow after doin scripts for such much of time , i am hallucinating like an llm :sob: i wrote sh in rust :sob:
         
             println!(" >> Cloning repo frm {url}"); // consise msg bec when debuggin no one wants cute msgs :skull:
         Command::new("git").arg("clone").arg("--mirror").arg(url).arg(format!("{root}/{repo_name}.git")).status().expect("diee mf"); 
@@ -34,7 +34,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 // waiiitt i could have made an array without writting those atgs() a few 100 times :sob:
         Command::new("git").arg("-C").arg(&repo_pwd).arg("config").arg("core.hooksPath").arg(&format!("{}/hooks", root)).status().expect("idc");
         
-        // std::process::exit(1); yeahh dont want it to exit js after 
+        // std::process::exit(1); 
     }
     
     if args.get(1).map(|s| s.as_str()) == Some("help") {
@@ -44,20 +44,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     println!(">> dump is called ");
-    // NOOOOOOOOOOOOOOOOOOOOOOOOOOOOO IT WAS JS CARGO PLAYIN WITH ME , i js had to clean and it works :sob: kill me , i have got enough frm this life \s
     web::dump(&root)?; // added ? to handle the results (it was painful with the warning)
-    // here web::dump() returns () , i myself was confused and will probably get in future :sob: thts why added ts
+    // here web::dump() returns () 
+        let duration = start_time.elapsed();
+        eprintln!("\x1b[36m[watagit]\x1b[0m Processed repo(s) in \x1b[32m{:.3}s\x1b[0m", duration.as_secs_f64());
         return Ok(());
 }
 
 fn get_root(path: &str) -> Result<String, Box<dyn std::error::Error>> {
  
      if !std::path::Path::new(path).exists() {
-        // same herrreee too 
         return Err(format!("path => {path} doesnt exist bruh , run the installer first :3").into());
      }
-     // IT DIDNT HAVE FORMAT IMPLEMENTED AND THTS WHY I SUFFERED TIS MUCH , AHHH IT SUCKS AS HEELLLL FCK u 
-     // wait i couldve used path directly :skull: 
+     // wait i couldve used path directly 
     let root = fs::read_to_string(format!("{path}"))?.trim().to_string();  
     Ok(root)
 }
