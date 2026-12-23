@@ -189,6 +189,12 @@ fetched the repo frm here =>
 ![](assets/wata.png)
 
 it took 0.079 secs to serialize `115 commits ` and morderate size 
-(well i added this as a standard samall repo)
+(well i added this as a standard small repo)
 
 ---
+
+# License 
+
+The MIT License (MIT) © 2026 
+
+> Well use it , distribute it idc , give it a star if possible :3
