@@ -3,27 +3,29 @@ CONFIG_PATH="/etc/watagit.txt"
 ROOT=$(cat "$CONFIG_PATH")
 echo " root => $ROOT"
 
-TEST_REPO_NAME="synthetic_bench.git"
+TEST_REPO_NAME="x.git"
 TEST_REPO_PATH="$ROOT/$TEST_REPO_NAME"
-WORK_DIR="/tmp/heavy_work_$$" 
+WORK_DIR="/tmp/x" 
 sudo rm -rf $ROOT/$TEST_REPO_NAME
-mkdir -p "$WORK_DIR"
+sudo rm -rf $WORK_DIR
+mkdir -p "$WORK_DIR"  
+sudo chown root:archbtw $WORK_DIR # so user can access the `$WORK_DIR`
+sudo chmod 770 $WORK_DIR
 sudo -u gitusr git init --bare "$TEST_REPO_PATH"
 
-
 cd "$WORK_DIR"
-git init .
-git remote add origin "file://$TEST_REPO_PATH"
-
+git clone gitusr@localhost:/srv/git/$TEST_REPO_NAME
+git remote add origin gitusr@localhost:/srv/git/$TEST_REPO_NAME
+cd x
 echo "Initial commit for benchmarking" > README.md
 git add .
 git commit -m "init"
-git push origin master
+git push origin main
 
 for i in {1..100}; do
     for f in {1..3}; do # 3 files per commit 
         filename="src/${f}_${i}.txt"
-        mkdir -p "$(dirname $filename)"
+        mkdir -p "$(dirname $filename)" # owner is `root`
         
         seq 1 500 | awk '{print "Line " NR ": RandomData_" int(rand()*99999) "_Batch'"$i"'"}' > "$filename"
     done
@@ -32,8 +34,4 @@ for i in {1..100}; do
     git commit -m "update batch $i"
 done
 
-sudo -u gitusr git push origin master
-
-WATAGIT_BIN="/home/archbtw/watagit/target/release/watagit"
-
-rm -rf "$WORK_DIR"
+git push origin main
