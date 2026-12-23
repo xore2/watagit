@@ -21,8 +21,6 @@ pub struct RepoInfo {
 pub fn get_info(repo_name: &str, root: &str, hash: &str) -> Result<RepoInfo, Box<dyn std::error::Error>> {
 
     let repo_path = format!("{root}/{repo_name}.git");
-    // no more git2 shit
-    // bruuhhhh forgot to add --abbrev-ref  in it :sob: so hash = branch wht a fool am i 
     let branch_out = Command::new("git").args(["-C", &repo_path, "rev-parse", "--abbrev-ref", "HEAD"]).output()?;
     let branch = if branch_out.status.success() {
         String::from_utf8_lossy(&branch_out.stdout).trim().to_string()
@@ -30,15 +28,14 @@ pub fn get_info(repo_name: &str, root: &str, hash: &str) -> Result<RepoInfo, Box
         "unknown".to_string()
     };
     // ok so the branch isnt getting printed so this code under is never getting executed
-    println!(">> frm tree {branch}");
 
         let repo = Repository::open_bare(&repo_path);
     let oid = match git2::Oid::from_str(hash) {
         Ok(x) => x,
         Err(_) => return Err(format!("Invalid hash format for {}: {}", repo_name, hash).into()),
     };
-    // ok so oid is fine , lemme put err msgs on next 
-        let binding = repo?; //the beloved rustc said me to do it
+    // ok so oid is fine  
+        let binding = repo?; 
         let commit = binding.find_commit(oid)?; 
 
     Ok(RepoInfo {

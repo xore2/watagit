@@ -17,7 +17,6 @@ pub fn dump(root: &String) -> Result<(), Box<dyn std::error::Error>> {
     // I KNOW THERES NO DIR CREATION BUT ITS PLANNED , i am aizen after all
     // its in the install.sh lol i want people to suffer who dont use tht install.sh hahah i am evil
 
-    println!("fuck u ");
     // wait dumps isnt gettin called wtf 
     for entry in fs::read_dir(root)? {
         let e = entry?;
@@ -26,13 +25,22 @@ pub fn dump(root: &String) -> Result<(), Box<dyn std::error::Error>> {
         let repo_path = format!("{root}/{name}");
         if !name.ends_with(".git") { continue; }
         let repo_name = name.trim_end_matches(".git");
+
+        // ``
         let head_hash = match Command::new("git").args(["-C", &repo_path, "rev-parse", "HEAD"]).output() 
         {
             Ok(out) if out.status.success() => {
-                String::from_utf8_lossy(&out.stdout).trim().to_string()
+            // checks if `stdout` is a real hash or not 
+                let x = String::from_utf8_lossy(&out.stdout).trim().to_string();
+                if x.len() == 40 && x.chars().all(|c| c.is_ascii_hexdigit()) {
+                     x 
+                } else {
+                    println!(" >> Skipping {} , empty hash ", repo_name);
+                    continue;
+                }
             },
             _ => {
-                println!(" >> skippin {}", repo_name);
+                println!(" >> skippin {} (_ err)", repo_name);
                 continue;
             }
         };

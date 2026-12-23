@@ -148,4 +148,10 @@ shows the repname/reponame.json and index.json frm $ROOT dir
 
 [LINK]{https://staleness-emphasis-surviving.ngrok-free.dev/}
 
-it runs on hackclub's nest , a cloud hosting platform(bec my home server is more unstable than Unbinilium) 
+it runs on hackclub's nest , a cloud hosting platform (bec my home server is more unstable than Unbinilium) , i used the `./services/systemd/*` files as for services 
+
+---
+
+# Benchmark
+
+![](assets/yay.png)

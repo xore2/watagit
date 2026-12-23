@@ -27,11 +27,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         
         let repo_pwd = format!("{}/{}.git", root, repo_name);
         
-            println!(" >> Cloning repo frm {url}"); // consise msg bec when debuggin no one wants cute msgs :skull:
+            println!(" >> Cloning repo frm {url}"); 
         Command::new("git").arg("clone").arg("--mirror").arg(url).arg(format!("{root}/{repo_name}.git")).status().expect("diee mf"); 
 
             println!(" >> x ");
-// waiiitt i could have made an array without writting those atgs() a few 100 times :sob:
+// waiiitt i could have made an array without writting those args()
         Command::new("git").arg("-C").arg(&repo_pwd).arg("config").arg("core.hooksPath").arg(&format!("{}/hooks", root)).status().expect("idc");
         
         // std::process::exit(1); 
@@ -43,7 +43,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         std::process::exit(1);
     }
 
-    println!(">> dump is called ");
     web::dump(&root)?; // added ? to handle the results (it was painful with the warning)
     // here web::dump() returns () 
         let duration = start_time.elapsed();

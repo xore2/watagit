@@ -12,6 +12,7 @@ mkdir -p "$WORK_DIR"
 sudo chown root:archbtw $WORK_DIR # so user can access the `$WORK_DIR`
 sudo chmod 770 $WORK_DIR
 sudo -u gitusr git init --bare "$TEST_REPO_PATH"
+sudo -u gitusr git -C "$TEST_REPO_PATH" symbolic-ref HEAD refs/heads/main
 
 cd "$WORK_DIR"
 git clone gitusr@localhost:/srv/git/$TEST_REPO_NAME
