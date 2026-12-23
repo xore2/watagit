@@ -175,7 +175,7 @@ else
     exit 1
 fi
 
-curl -Lf "https://github.com/xore2/watagit/releases/download/v1.5x/watagit" -o "$TMP_DIR"
+curl -Lf "https://github.com/xore2/watagit/releases/download/v1.7x/watagit" -o "$TMP_DIR"
 
 echo "${G}> package installed to $TMP_DIR${N}"
 

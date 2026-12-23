@@ -14,7 +14,6 @@ pub fn dump(root: &String) -> Result<(), Box<dyn std::error::Error>> {
     
     let mut names: Vec<String> = Vec::new();  // collect for index.json
 
-    // I KNOW THERES NO DIR CREATION BUT ITS PLANNED , i am aizen after all
     // its in the install.sh lol i want people to suffer who dont use tht install.sh hahah i am evil
 
     // wait dumps isnt gettin called wtf 
@@ -67,9 +66,10 @@ pub fn dump(root: &String) -> Result<(), Box<dyn std::error::Error>> {
         Command::new("tar").args(["-x", "-C", &dest]).stdin(archive.stdout.take().unwrap()).status()?;
         
         archive.wait()?;
+        println!("did {repo_name}");
     }
     
-    fs::write(format!("{root}/index.json"), serde_json::to_string(&names)?)?; // bruh i didnt had the format and it made {root}/index.json on dryruns :sobb:
+    fs::write(format!("{root}/index.json"), serde_json::to_string(&names)?)?; 
     println!("all done");
     Ok(())
 }

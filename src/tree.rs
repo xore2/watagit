@@ -91,14 +91,14 @@ pub fn get_tree(repo_name: &str, root: &str, hash: &str) -> Result<Vec<FileEntry
         }
              return TreeWalkResult::Ok;
         })?;
-        Ok(files) // lol i returned wrong thing :sob:
+        Ok(files) 
     }
 
 fn is_bin(path: &str) -> bool {
     let extention = Path::new(path).extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase(); // the spellin mistake is planned :i_am_aizen:
      matches!(
         extention.as_str(),
-        // ai generated list i am lazy af
+        
         "png" | "jpg" | "jpeg" | "gif" | "bmp" | "ico" | "webp" | "avif" | "heic" |
         "mp4" | "avi" | "mov" | "mkv" | "webm" | "mp3" | "wav" | "flac" | "ogg" |
         "zip" | "tar" | "gz" | "bz2" | "xz" | "7z" | "rar" |

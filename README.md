@@ -4,7 +4,7 @@ Watagit is a small semi automatic self hosting git platform made with rust , she
 
 # Why did i make it ?
 
-Well github didnt have much of any problems , but it is owned by microslop(a.k.a: microsoft or smth forgot the name ) and it doesnt sit right with me :skull: , so i thought i will js go ahead and make my own , bec it sounds cool .
+Well github didnt have much of any problems , but it is owned by microslop(a.k.a: microsoft or smth forgot the name ) and it doesnt sit right with me , so i thought i will js go ahead and make my own , bec it sounds cool .
 
 # Features 
 
@@ -146,7 +146,9 @@ shows the repname/reponame.json and index.json frm $ROOT dir
 
 **i have made a live web version of it =>**
 
-[LINK]{https://staleness-emphasis-surviving.ngrok-free.dev/}
+---
+[LINK](https://staleness-emphasis-surviving.ngrok-free.dev/)
+---
 
 it runs on hackclub's nest , a cloud hosting platform (bec my home server is more unstable than Unbinilium) , i used the `./services/systemd/*` files as for services 
 
@@ -154,4 +156,39 @@ it runs on hackclub's nest , a cloud hosting platform (bec my home server is mor
 
 # Benchmark
 
+##  Pc specs  =>  
+
+> CPU: `AMD Ryzen Embedded R1505G (4) @ 3.30 GHz`
+
+> RAM: `16gb ddr4 3200mhz cl22`
+
+> Ssd: `Gen 4 nvme (though the cpu caps it at gen 3)`
+
+
+### Result of synthetic scripts benchmark 
+
+
+it took 0.192 seconds to serialize the `500 lines` diff each file and `3 file` each commit , `100 commits` 
+
 ![](assets/yay.png)
+
+###  Results of runnig watagit over tokio-rs
+
+fetched the repo frm here =>
+
+[](https://github.com/tokio-rs/tokio)
+
+![](assets/tokio.png)
+
+it took 0.297 seconds to serialize the `4965 commits` , diff size not verified 
+
+###  Results of runnig watagit over Watagit 
+
+fetched the repo frm here =>
+
+![](assets/wata.png)
+
+it took 0.079 secs to serialize `115 commits ` and morderate size 
+(well i added this as a standard samall repo)
+
+---
