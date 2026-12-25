@@ -18,7 +18,7 @@ Well github didnt have much of any problems , but it is owned by microslop(a.k.a
 # Installation
 
 ```bash
-curl -LO https://github.com/xore2/watagit/releases/download/1.7x/
+curl -LO https://github.com/xore2/watagit/releases/download/1.7x/install.sh
 
 chmod +x install.sh
 
@@ -62,9 +62,6 @@ Once installed, add repos using the binary:
 ```bash
 # ssh to server with a diff user to run these
 sudo -u gitusr /opt/bin/watagit clone https://github.com/user/repo.git
-
-# create a new empty repo
-sudo -u gitusr /opt/bin/watagit new my-project
 
 # force update JSONs 
 sudo -u gitusr /opt/bin/watagit
@@ -195,6 +192,17 @@ it took 0.079 secs to serialize `115 commits ` and morderate size
 (well i added this as a standard small repo)
 
 ---
+
+# How to use it ?
+
+1. Make sure u have .git in serverside (if new then `git init --bare` or clone with binary)
+2. make sure u added ur dev machines pub key during installation 
+3. clone the repo frm server (use `watagit binary`) 
+4. Add the server ssh url to git repo with `git remote add origin https://ssh@server.xyz:/srv/git/reponame.git(ur server link here)`
+4. make same changes and use git as usual 
+5. push and it will auto update the `$ROOT/json/reponame.json` and the `$ROOT/index.json` too
+6. Actually it fires the git hook script on push which contains the watagit binart 
+ 
 
 # License 
 
